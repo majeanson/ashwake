@@ -11865,3 +11865,9 @@ answer.
 3. The rest of #12 (Vite 8.4, `@anthropic-ai/sdk` 1.14, `@types/node`,
    `eslint-config-prettier`) moved no bar: renderer 289.8 KB gzipped, precache
    2208 KB raw. The sim golden did not move; the sweep wrote no change.
+
+### Session 145 — the toolchain line catches up (2026-12-01)
+
+**Question:** does `STATUS.md` name the toolchain `main` runs? **Answer:** now
+it does. Docs only; the package manifests, `vite.config.ts`, `ci.yml`,
+`dependabot.yml` and `scripts/notices.ts` were the witnesses.

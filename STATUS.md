@@ -2118,9 +2118,26 @@ playable. Nothing has been seen on a phone.**
 - **Repository.** `ashwake/` is its own git repo (`majeanson/ashwake`), a pnpm
   workspace: `packages/core` + `apps/game`. Nothing here belongs to `../tiles`,
   which is frozen at v1.0.0 and gets ledger commits only.
-- **Toolchain.** Vite 8 · TypeScript 5.9 strict · Vitest 4 (one runner, per-package
-  projects) · ESLint 10 with type-aware rules · Prettier · pnpm 10. TypeScript
-  stays below 7 until `typescript-eslint` parses it.
+- **Toolchain** (as of 2026-12-01). Vite 8.4 · TypeScript 6.0 strict ·
+  Vitest 5.1 (one runner, per-package projects) · ESLint 10 with type-aware
+  rules · Prettier · pnpm 10. TypeScript stays below 6.1, because
+  `typescript-eslint` 8.74 accepts `<6.1.0` and nothing else. React 19.3 with
+  the React Compiler: `@vitejs/plugin-react` 6 no longer runs Babel, so the
+  compiler goes through `@rolldown/plugin-babel` + `reactCompilerPreset()` in
+  `apps/game/vite.config.ts`, with `@babel/core` a dev dependency (`LOG.md`
+  Sessions 142, 144). three 0.187; `troika-three-text` held at exactly 0.52.5
+  because drei 10.7.9 asks for `^0.52.4`, and a second troika costs the
+  renderer 25–31 KB gzipped (`pnpm budget` catches it).
+- **CI kit** (2026-11-25). All four jobs in `ci.yml` (`ci`, `smoke`, `e2e`,
+  `deploy`) install through the shared `./.github/actions/setup`. Node is held
+  at 22 in every job on purpose; the action's own default is 26.
+  `smoke` and `e2e` run in `mcr.microsoft.com/playwright:v1.65.1-noble`,
+  whose tag must match `@playwright/test`; `apps/game/src/shell/ciImage.test.ts`
+  in the gating `ci` job holds the two together. Dependabot opens npm PRs
+  weekly (Monday, minor and patch grouped) and Actions PRs monthly.
+- **The OFL text is vendored.** `scripts/notices.ts` reads it from
+  `docs/licences/OFL-1.1.txt`, because three 0.187 no longer ships
+  `examples/fonts`, where it used to come from (2026-11-25).
 - **The layering rule is machine-enforced** across the package boundary: the
   core may not import React, three, the app or the DOM; `engine/` and
   `content/` additionally may not touch `Math.random`, `Date`, timers or
