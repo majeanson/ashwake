@@ -11846,3 +11846,22 @@ that closes on itself. Two things worth knowing:
    the voices test does. "A harvest takes the reader to its receipt" walks the
    same way; the voices loop keeps the square, because it only has to hear
    something.
+
+### Session 144 — the second Dependabot batch (2026-12-01)
+
+**Question:** do the two open Dependabot PRs (#12, #13) land without moving a
+rule, the screen, or a budget bar? Unattended (DevHub); the checks are the
+answer.
+
+**Answer:** yes, minus one package, and no code changed.
+
+1. _Babel 8 needed nothing._ `@babel/core` 8.1 runs the same React Compiler
+   preset through `@rolldown/plugin-babel` 0.3.2; #13 was already green.
+   `eslint-plugin-react-hooks` keeps its own Babel 7, as it did.
+2. _troika stays at 0.52.5, again._ #12 offered 0.54.0; drei 10.7.9 is still
+   the latest and still asks for `^0.52.4`, so the bump was #12's whole red
+   tick: a second troika, renderer +25 KB gzipped over its bar. Session 142's
+   rule holds — bump it when drei does.
+3. The rest of #12 (Vite 8.4, `@anthropic-ai/sdk` 1.14, `@types/node`,
+   `eslint-config-prettier`) moved no bar: renderer 289.8 KB gzipped, precache
+   2208 KB raw. The sim golden did not move; the sweep wrote no change.
