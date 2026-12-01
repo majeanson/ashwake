@@ -154,10 +154,17 @@ export default defineConfig({
    * `reuseExistingServer` locally means a server already up is trusted — which
    * is the one hole left, and it is the deliberate one: it is what makes
    * running a single spec fast while iterating. `CI` always builds.
+   *
+   * `--bypass-lock` (2026-12-01): Vite 8.4 refuses a second `vite preview`
+   * for the same project while another holds its lock. Playwright SIGKILLs
+   * the server between `--project=chromium` and `--project=webkit`, so the
+   * lock is never released — and in the CI container, whose PID 1 reaps no
+   * zombies, the dead PID still looks alive. The webkit run failed to start
+   * on that. `--strictPort` is the real guard against a live collision.
    */
   webServer: {
     command:
-      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4174 --strictPort',
+      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4174 --strictPort --bypass-lock',
     url: 'http://localhost:4174',
     reuseExistingServer: process.env['CI'] === undefined,
     timeout: 120_000,

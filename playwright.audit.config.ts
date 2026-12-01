@@ -65,10 +65,14 @@ export default defineConfig({
    * report and a set of screenshots that go straight into `audit-shots/` as
    * the record of a build that was never made. Both ways in are the same
    * command now.
+   *
+   * `--bypass-lock`: Vite 8.4's lock is per project, not per port, so an
+   * audit on 4175 would otherwise refuse to start beside an e2e run on 4174
+   * (or after a killed one). `playwright.config.ts` has the CI case.
    */
   webServer: {
     command:
-      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4175 --strictPort',
+      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4175 --strictPort --bypass-lock',
     url: 'http://localhost:4175',
     reuseExistingServer: process.env['CI'] === undefined,
     timeout: 120_000,
