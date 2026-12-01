@@ -11871,3 +11871,17 @@ answer.
 **Question:** does `STATUS.md` name the toolchain `main` runs? **Answer:** now
 it does. Docs only; the package manifests, `vite.config.ts`, `ci.yml`,
 `dependabot.yml` and `scripts/notices.ts` were the witnesses.
+
+### Session 146 — the third Dependabot batch (2026-12-01)
+
+**Question:** does #15 (sharp 0.35.6, troika-three-text 0.54.0) land without
+moving a rule, the screen, or a budget bar? Unattended (DevHub).
+
+**Answer:** sharp yes, troika no, and no code changed.
+
+1. _troika stays at 0.52.5, a third time._ drei 10.7.9 is still the latest
+   and still asks for `^0.52.4`; #15's red tick was the same second troika,
+   renderer 321.1 KB gzipped against a 296.9 KB bar. Bump it when drei does.
+2. _sharp 0.35.6_ is a patch to the bake's rasteriser: `pnpm artcheck` and
+   `pnpm bake` both pass. Renderer 289.8 KB gzipped, precache 2208.1 KB raw;
+   no bar moved. 1670 unit tests, sim byte-identical, sweep 0 findings.
