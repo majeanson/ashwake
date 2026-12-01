@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { begin, watchErrors } from './helpers';
+import { ORIGIN } from './origin';
 
 /**
  * ASHWAKE WITH THE NETWORK OFF (`PASS.md` P8.5, 2026-09-10).
@@ -279,7 +280,7 @@ async function slowDocumentSaying(context: BrowserContext, marker: string): Prom
     await new Promise((r) => setTimeout(r, 3200));
     await route.fulfill({ contentType: 'text/html', body: `<title>${marker}</title>` });
   });
-  await context.route('http://localhost:4174/?*', async (route) => {
+  await context.route(`${ORIGIN}/?*`, async (route) => {
     if (route.request().resourceType() !== 'document') return route.fallback();
     await new Promise((r) => setTimeout(r, 3200));
     await route.fulfill({ contentType: 'text/html', body: `<title>${marker}</title>` });

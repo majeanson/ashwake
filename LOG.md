@@ -11885,3 +11885,17 @@ moving a rule, the screen, or a budget bar? Unattended (DevHub).
 2. _sharp 0.35.6_ is a patch to the bake's rasteriser: `pnpm artcheck` and
    `pnpm bake` both pass. Renderer 289.8 KB gzipped, precache 2208.1 KB raw;
    no bar moved. 1670 unit tests, sim byte-identical, sweep 0 findings.
+
+### Session 147 — the e2e port comes from the run (2026-12-01)
+
+**Question:** can an unattended run's e2e stop trusting a preview it did not
+start? **Answer:** yes, when the run says which port to use.
+
+1. _The hole._ `reuseExistingServer` outside CI trusts anything already on
+   4174, which is right for one person iterating and wrong for an unattended
+   DevHub job beside a dev session or another repo's suite: it would test a
+   bundle it never built.
+2. _The fix._ `e2e/origin.ts` reads `E2E_PORT` (DevHub sets a free one per
+   job) and falls back to 4174 for the gate and 4175 for the audit, keeping
+   their one-port gap. Both configs and `offline.spec.ts`'s route use it. No
+   rule, screen or bar moved; without `E2E_PORT` nothing changes.

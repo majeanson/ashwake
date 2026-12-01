@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { AUDIT_ORIGIN, AUDIT_PORT } from './e2e/origin';
 
 /**
  * The screen audit's own config (Stage 4, 2026-08-29).
@@ -45,7 +46,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4175' },
+  use: { baseURL: AUDIT_ORIGIN },
   /**
    * THE SERVER BUILDS FIRST (2026-09-08), for the reason the gate config
    * already gives at length — and this config is where that lesson had not
@@ -71,9 +72,8 @@ export default defineConfig({
    * (or after a killed one). `playwright.config.ts` has the CI case.
    */
   webServer: {
-    command:
-      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4175 --strictPort --bypass-lock',
-    url: 'http://localhost:4175',
+    command: `pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port ${AUDIT_PORT} --strictPort --bypass-lock`,
+    url: AUDIT_ORIGIN,
     reuseExistingServer: process.env['CI'] === undefined,
     timeout: 120_000,
   },

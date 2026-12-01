@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { E2E_PORT, ORIGIN } from './e2e/origin';
 
 /**
  * Serves `apps/game/dist` via vite preview: the same bundle the deploy ships,
@@ -37,7 +38,7 @@ export default defineConfig({
    * is the runner's Linux WebKit, which this machine cannot run, so the picture
    * is the only witness there is. `ci.yml` uploads `test-results/` on failure.
    */
-  use: { baseURL: 'http://localhost:4174', screenshot: 'only-on-failure' },
+  use: { baseURL: ORIGIN, screenshot: 'only-on-failure' },
   /**
    * TWO ENGINES (2026-09-08), because the game is not played in this one.
    *
@@ -163,9 +164,8 @@ export default defineConfig({
    * on that. `--strictPort` is the real guard against a live collision.
    */
   webServer: {
-    command:
-      'pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port 4174 --strictPort --bypass-lock',
-    url: 'http://localhost:4174',
+    command: `pnpm --filter @ashwake/game build && pnpm --filter @ashwake/game exec vite preview --port ${E2E_PORT} --strictPort --bypass-lock`,
+    url: ORIGIN,
     reuseExistingServer: process.env['CI'] === undefined,
     timeout: 120_000,
   },
