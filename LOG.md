@@ -11899,3 +11899,29 @@ start? **Answer:** yes, when the run says which port to use.
    job) and falls back to 4174 for the gate and 4175 for the audit, keeping
    their one-port gap. Both configs and `offline.spec.ts`'s route use it. No
    rule, screen or bar moved; without `E2E_PORT` nothing changes.
+
+### Session 148 — THE FOUR GROUNDS stops blaming the card (2026-12-02)
+
+**Question:** why did `e2e/cards.spec.ts:124` fail once on a commit that then
+passed? Unattended (DevHub). **Answer:** its placement missed and said nothing.
+
+1. _The evidence._ The only failure in the last 40 CI runs was run
+   46426787168 (2026-11-30, `47bb2cc`), **WebKit**, passing on its retry:
+   `toContainText` at line 166, `.card-scrim .card` "element(s) not found"
+   within 5000 ms. So no card had been raised, rather than the wrong one. The
+   artifact download needed an approval this run did not have, so the
+   screenshot was not read. a11y.spec.ts:169's failures were all before
+   ea1a7be (11-25, 11-26), so a11y was left alone.
+2. _The cause._ The test placed its one tile with a hand-rolled copy of
+   `placeOneTile`'s search, written before the helper took `keepCards`. It had
+   no wait for the board's picture and no second search, and when all sixty
+   taps missed it fell out of the loop without failing. On WebKit the board
+   was not raycastable yet, so it placed nothing and the card was blamed. Of
+   the card's three suspects, (a) cannot cause this: the scrim has no click
+   handler, and a second placement still raises the card. (b) is line 169,
+   which never ran. (c) is sound: `colours` is the tour's first card.
+3. _The fix._ `placeOneTile(page, { keepCards: true })`, which the rest of
+   the suite already trusts and which fails in its own words. The test only.
+4. _Proof._ `--repeat-each=20` on chromium and on webkit: 60/60 passed on
+   each. The old loop was not reproduced failing locally. 1670 unit tests,
+   sim byte-identical, sweep 0 findings, no budget bar moved.

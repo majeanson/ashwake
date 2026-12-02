@@ -149,18 +149,21 @@ test('THE FOUR GROUNDS: a device past its first pop is shown all four, with thei
   await begin(page);
   await clearCards(page);
 
-  // One placement, by hand: `placeOneTile` would dismiss the card it raises.
-  const box = (await page.locator('canvas').boundingBox())!;
-  const before = await tilesLeft(page);
-  search: for (const r of [40, 60, 80, 30, 100]) {
-    for (let i = 0; i < 12; i++) {
-      await page.mouse.click(
-        box.x + box.width / 2 + r * Math.cos((Math.PI / 6) * i),
-        box.y + box.height / 2 + r * Math.sin((Math.PI / 6) * i),
-      );
-      if ((await tilesLeft(page)) < before) break search;
-    }
-  }
+  /*
+   * One placement, keeping the card it raises.
+   *
+   * 2026-12-02. This was a hand-rolled copy of `placeOneTile`'s search, from
+   * before that helper took `keepCards`, and it had kept none of what the
+   * helper learned on 2026-09-11: no wait for the board's picture, no second
+   * search, and no failure of its own when sixty taps all missed. On WebKit in
+   * CI (run 46426787168, 2026-11-30) they all missed — the board was not yet
+   * raycastable — the loop fell out silently, and the test failed five
+   * seconds later on line 166 with "element(s) not found", blaming a card
+   * nobody had earned. The helper is the right wait because it is the one
+   * every other placement in the suite already trusts, and when it does fail
+   * it says so in its own words.
+   */
+  await placeOneTile(page, { keepCards: true });
 
   const card = page.locator('.card-scrim .card');
   await expect(card).toContainText(/THE FOUR GROUNDS|LES QUATRE SOLS/);
