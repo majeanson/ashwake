@@ -284,10 +284,26 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      WHAT THE GAME IS, FOR A READER WITH NO SCRIPT (2026-12-08).
+
+      The stranger walk of 2026-12-06 read this page with JavaScript off and
+      learned only that it needed JavaScript — not what it would have been
+      given. The two pitches are the catalogue's `pitch` (`text/fr-CA.ts`,
+      `text/en.ts`) copied word for word, as `manifest.webmanifest`'s
+      `description` is (bd267c8). Like the meta tags in the head, they are the
+      pre-JS exception to D4: no bundle runs here, so `text/` cannot feed them,
+      and if `pitch` moves these lines move by hand. Breaks rather than new
+      elements, because `.floor` is the only shape the hashed `<style>`
+      dresses — editing it re-hashes the CSP — and a `style=""` would need
+      the policy loosened.
+    -->
     <noscript>
       <p class="floor">
-        Ashwake est un jeu, et il a besoin de JavaScript pour se jouer.<br />Ashwake is a game, and
-        it needs JavaScript switched on to play.
+        ASHWAKE<br /><br />Pose des tuiles, fais-les mûrir, récolte. Une partie dure quelques
+        minutes.<br />Place tiles, let them ripen, pop them for points. A run takes a few
+        minutes.<br /><br />Ashwake est un jeu, et il a besoin de JavaScript pour se jouer.<br />Ashwake
+        is a game, and it needs JavaScript switched on to play.
       </p>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>

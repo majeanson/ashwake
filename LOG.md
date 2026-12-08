@@ -11947,3 +11947,26 @@ the stranger review of 2026-12-06 found three faults in it? Unattended
 3. _Nothing else read the old sentence._ « pousse plus loin » appeared only in
    the manifest; `scripts/verify-deploy.ts` checks that the manifest serves as
    a file and never reads its text.
+
+### Session 150 — the `<noscript>` says what the game is (2026-12-08)
+
+**Question:** what should a visitor or crawler with JavaScript off learn from
+`index.html`, now that the stranger walk of 2026-12-06 found it says only
+that the game needs JavaScript? Unattended (DevHub). **Answer:** the name and
+both catalogue `pitch`es, then the two old sentences unchanged.
+
+1. _The copy._ ASHWAKE, « Pose des tuiles, fais-les mûrir, récolte. Une
+   partie dure quelques minutes. », "Place tiles, let them ripen, pop them for
+   points. A run takes a few minutes." — `pitch` in `text/fr-CA.ts` and
+   `text/en.ts`, word for word, as the manifest's `description` is (Session
+   149). No new French. A docblock beside the block names it the pre-JS
+   exception to D4, like the head's meta tags: if `pitch` moves, it moves by
+   hand.
+2. _The CSP._ Only `<br />`s inside the existing `<p class="floor">`; the
+   hashed `<style>` block and every `style` attribute were left alone, so
+   `_headers` did not move.
+3. _No drift test._ The card asked for one beside the manifest's pitch check
+   if such a check existed; none does (Session 149 recorded the copy in prose
+   only), so none was added.
+4. _Untouched._ The head's meta and og tags, the floor guard, `wrangler.toml`
+   and `apps/game/src`: with JavaScript on, the first minute is the same.
