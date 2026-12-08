@@ -107,7 +107,7 @@ jobs:
     # job) would have blocked a deploy outright here. `ciImage.test.ts` holds
     # this tag to the lockfile's Playwright along with `e2e`'s.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
@@ -170,7 +170,7 @@ jobs:
     # image does not have; `apps/game/src/shell/ciImage.test.ts`, in the
     # gating `ci` job, holds the two together.
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
