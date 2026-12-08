@@ -11925,3 +11925,25 @@ passed? Unattended (DevHub). **Answer:** its placement missed and said nothing.
 4. _Proof._ `--repeat-each=20` on chromium and on webkit: 60/60 passed on
    each. The old loop was not reproduced failing locally. 1670 unit tests,
    sim byte-identical, sweep 0 findings, no budget bar moved.
+
+### Session 149 — the install manifest says the pitch (2026-12-08)
+
+**Question:** what should `manifest.webmanifest`'s `description` say, now that
+the stranger review of 2026-12-06 found three faults in it? Unattended
+(DevHub). **Answer:** the catalogue's `pitch`, copied word for word.
+
+1. _The faults._ « Un établissement au bord d’une plaine noire. Pose, fais
+   mûrir, récolte, et pousse plus loin. » — « établissement » reads as a
+   business, the comma before « et » is anglicized, and « Pose » has no
+   object.
+2. _The fix._ « Pose des tuiles, fais-les mûrir, récolte. Une partie dure
+   quelques minutes. », which is `pitch` in `packages/core/src/text/fr-CA.ts`
+   and French Marc has already reviewed. No new French was written. The
+   manifest is a pre-JS file that `text/` cannot feed (the exception
+   `index.html`'s head docblock states for its meta tags), and JSON holds no
+   comment, so this entry and the commit message are where the copy is
+   recorded: if `pitch` moves, this line moves by hand. The story's
+   « établissement » (fr-CA.ts) and `index.html` were left alone.
+3. _Nothing else read the old sentence._ « pousse plus loin » appeared only in
+   the manifest; `scripts/verify-deploy.ts` checks that the manifest serves as
+   a file and never reads its text.
