@@ -12,7 +12,7 @@ import { execSync } from 'node:child_process';
  * actually ships today; the two blocks it does not check yet are named at the
  * bottom so they are owed rather than forgotten.
  *
- * Three checks, in order:
+ * Four checks, in order:
  *   1. `/version.json` (emitted by the vite build) reports the expected sha,
  *      polled to ride out edge propagation.
  *   2. `/` references hashed bundles and every one of them serves 200 — this
@@ -24,6 +24,10 @@ import { execSync } from 'node:child_process';
  *      verified like a bundle rather than assumed like a decoration. Ashwake 1
  *      had no equivalent because a missing font there cost a typeface, not the
  *      screen.
+ *   4. **A path that is not a file answers 404** (2026-12-09). The worker used
+ *      to fall back to `index.html` with a 200 for anything, so bot probes
+ *      were handed the game; `wrangler.toml` serves `404.html` now, and this
+ *      is how a config that quietly lost that setting gets noticed.
  *
  * The custom domain sits behind the zone's bot protection, which 403s plain
  * fetches from CI datacenter IPs. When (and only when) that happens, the same
@@ -117,9 +121,10 @@ async function waitForVersion(base: string, expected: string): Promise<void> {
     try {
       const { status, body } = await get(base, `/version.json?t=${Date.now()}`);
       if (status === 200 && body.trimStart().startsWith('<')) {
-        // The SPA fallback answers 200 with index.html for files that are not
-        // there, so "200" alone would call a missing version.json a match.
-        last = 'version.json not deployed yet (SPA fallback served)';
+        // An HTML body is never a version stamp. The worker answers a missing
+        // file with `404.html` now, but it used to answer with `index.html`
+        // and a 200, and "200" alone would have called that a match.
+        last = 'version.json not deployed yet (an HTML page was served)';
       } else if (status === 200) {
         const sha = (JSON.parse(body) as { sha?: string }).sha ?? '';
         if (sha === expected) {
@@ -178,9 +183,9 @@ async function checkAssets(base: string): Promise<void> {
    * Checked rather than trusted, because every one of these fails SILENTLY.
    * A missing manifest or icon just means the install prompt never appears —
    * no error, no log line, and nobody notices until someone asks why the game
-   * cannot be added to a home screen. `/sw.js` is the worst of them: served
-   * as the SPA fallback it would be an HTML file registered as a script, and
-   * `servesAFile` is written to catch exactly that.
+   * cannot be added to a home screen. `/sw.js` is the worst of them: an HTML
+   * page in its place would be registered as a script, and `servesAFile` is
+   * written to catch exactly that.
    */
   for (const path of [
     '/manifest.webmanifest',
@@ -228,13 +233,14 @@ async function servesAFile(base: string, path: string): Promise<void> {
   let last = '';
   for (let attempt = 1; attempt <= ASSET_ATTEMPTS; attempt++) {
     const res = await reach(`${base}${path}`, { method: 'HEAD', cache: 'no-store' });
-    // A 200 alone proves nothing: the worker's SPA fallback answers 200 with
-    // index.html for any path that has no file. None of the paths this is ever
-    // pointed at are HTML, so a text/html answer means "missing", not "served".
+    // A 200 alone proves nothing: until 2026-12-09 the worker answered 200
+    // with index.html for any path that had no file, and a config that drifted
+    // back would do it again. None of the paths this is ever pointed at are
+    // HTML, so a text/html answer means "missing", not "served".
     const type = res.headers.get('content-type') ?? '';
     if (res.status === 200 && !type.includes('text/html')) return;
     last =
-      res.status === 200 ? `200 but ${type || 'no content-type'} (SPA fallback)` : `${res.status}`;
+      res.status === 200 ? `200 but ${type || 'no content-type'} (an HTML page)` : `${res.status}`;
     if (attempt < ASSET_ATTEMPTS) await sleep(ASSET_DELAY_MS);
   }
   throw new Error(`HEAD ${path} -> ${last} after ${ASSET_ATTEMPTS} attempts`);
@@ -340,11 +346,42 @@ async function checkHeaders(base: string): Promise<void> {
   console.log('ok  security headers served');
 }
 
+/**
+ * A path that is not a file is a 404, not the game (2026-12-09).
+ *
+ * Real visitors' logs showed probes for `/actuator/env`, `/server-status` and
+ * `/debug/vars` each being handed the game shell with a 200, and a stranger
+ * review found `/manifest.json` did the same. The game lives at `/` and its
+ * deep links are query strings, so nothing real needs that fallback, and
+ * `wrangler.toml` turned it off. Retried like a file, because the edge
+ * propagates a config the way it propagates an asset; `get` already turns an
+ * edge challenge into the workers.dev fallback.
+ *
+ * The path asked for is a dull one on purpose: a zone WAF rule that one day
+ * blocks `/actuator/*` outright would answer 403 without `cf-mitigated`, and
+ * fail this deploy for doing its job.
+ */
+async function checkNotFound(base: string): Promise<void> {
+  const path = '/no-such-page';
+  let last = '';
+  for (let attempt = 1; attempt <= ASSET_ATTEMPTS; attempt++) {
+    const { status } = await get(base, path);
+    if (status === 404) {
+      console.log(`ok  a path that is not a file answers 404 (${path})`);
+      return;
+    }
+    last = `${status}`;
+    if (attempt < ASSET_ATTEMPTS) await sleep(ASSET_DELAY_MS);
+  }
+  throw new Error(`GET ${path} -> ${last} after ${ASSET_ATTEMPTS} attempts, want 404`);
+}
+
 async function verifyAgainst(base: string, expected: string): Promise<void> {
   console.log(`verifying ${base} serves ${expected.slice(0, 7)} ...`);
   await waitForVersion(base, expected);
   await checkAssets(base);
   await checkHeaders(base);
+  await checkNotFound(base);
 }
 
 async function run(): Promise<void> {

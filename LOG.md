@@ -11970,3 +11970,35 @@ both catalogue `pitch`es, then the two old sentences unchanged.
    only), so none was added.
 4. _Untouched._ The head's meta and og tags, the floor guard, `wrangler.toml`
    and `apps/game/src`: with JavaScript on, the first minute is the same.
+
+### Session 151 — a path that is not a file is a 404 (2026-12-09)
+
+**Question:** can the edge stop handing the game shell to every path, now that
+real visitors' logs show probes (`/actuator/env`, `/actuator/configprops`,
+`/server-status`, `/debug/vars`) and a stranger review found `/manifest.json`
+all answered 200 with `index.html`? Unattended (DevHub). **Answer:** yes;
+nothing real needed the fallback.
+
+1. _The premise, checked first._ `apps/game/src` never reads
+   `location.pathname`; its one `pushState` reuses `location.href`; its one
+   link off `/` is `/third-party.txt`, a file. Every `goto` in `e2e/` is `/`
+   plus a query, and the one `request.get` fetches a hashed art file. The
+   manifest's `start_url` and `scope` are `/`. `CUTOVER.md` and `MODES.md`
+   name no path.
+2. _The change._ `wrangler.toml`'s `not_found_handling` is `"404-page"`, and
+   `apps/game/public/404.html` is what it serves: plain HTML under the same
+   CSP, no script and no style. « Cette page n’existe pas. » and « Retour au
+   jeu », beside the English. New French, written outside `text/` because the
+   page runs no script — the pre-JS exception to D4 that the `<noscript>`
+   block already is — so it is in the commit message for Marc's review.
+3. _The service worker._ The navigation branch stored every network answer;
+   it stores only `response.ok` now, so a 404 page can never become the cached
+   answer to a navigation. Nothing else in the worker moved.
+4. _Precache and budget._ `404.html` is in neither: the precache walks
+   `/assets/` plus a hand list, and `budget.ts` measures what the worker
+   precaches. No bar moved.
+5. _The witness._ `verify-deploy` asks for `/no-such-page` and wants a 404,
+   with the same retries and edge-challenge fallback as the rest. A dull path
+   rather than `/actuator/env` on purpose: a zone WAF rule that one day blocks
+   actuator probes outright would answer 403 and fail the deploy for doing its
+   job. `servesAFile` is unchanged and still treats any HTML answer as missing.

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ashwake — 404</title>
+  </head>
+  <body>
+    <!--
+      What the edge answers, with a real 404, for any path that is not a file
+      (`wrangler.toml`, `not_found_handling = "404-page"`). The game is one
+      page at `/` and its deep links are query strings, so nothing a player
+      can reach lands here; bot probes and stale guesses (`/manifest.json`,
+      `/actuator/env`) do, and they used to be handed the whole game shell.
+
+      A pre-JS exception to D4, like the `<noscript>` block in `index.html`:
+      these sentences live here and not in `packages/core/src/text/`, because
+      this page runs no script to read a catalogue. Plain HTML on purpose: the
+      `/*` CSP in `_headers` covers this file too, and it allows no inline
+      script, no `style=""` and no unhashed `<style>`.
+    -->
+    <p>Cette page n’existe pas.<br />This page does not exist.</p>
+    <p><a href="/">Retour au jeu</a> · <a href="/" lang="en">Back to the game</a></p>
+  </body>
+</html>

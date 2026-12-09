@@ -198,10 +198,14 @@ self.addEventListener('fetch', (event) => {
     // The cache refresh rides on waitUntil, not on the response: when the
     // timer wins, the page has already been answered from cache, and the
     // late network response must still land in the cache for next time.
+    // Only an OK one (2026-12-09): an unknown path now answers the edge's 404
+    // page, and that must never become a cached answer to a navigation.
     event.waitUntil(
       network
         .then((response) =>
-          caches.open(VERSION).then((cache) => cache.put(request, response.clone())),
+          response.ok
+            ? caches.open(VERSION).then((cache) => cache.put(request, response.clone()))
+            : undefined,
         )
         .catch(() => undefined),
     );

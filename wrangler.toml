@@ -18,6 +18,10 @@ routes = [{ pattern = "ashwake.marcportal.com", custom_domain = true }]
 
 [assets]
 directory = "./apps/game/dist"
-# One page. SPA fallback means a deep link or a stale bookmark still loads it
-# instead of a Cloudflare 404.
-not_found_handling = "single-page-application"
+# A real 404 for any path that is not a file (2026-12-09). The game is one
+# page at `/` and every deep link is a query string (`?seed=`, `?daily=`,
+# `?ff=`), so the SPA fallback this used to be bought nothing — it only
+# handed the game shell, with a 200, to every bot probe (`/actuator/env`,
+# `/server-status`) and to stale guesses like `/manifest.json`. Unknown paths
+# now get `apps/game/public/404.html`.
+not_found_handling = "404-page"

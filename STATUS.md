@@ -11,6 +11,11 @@ Small since: **2026-12-08 — the `<noscript>` names the game and says both
 catalogue `pitch`es before the needs-JavaScript sentences** (`LOG.md` Session
 150).
 
+Small since: **2026-12-09 — a path that is not a file is a real 404**, served
+as `404.html`, not the game shell with a 200; `verify-deploy` checks it and the
+worker never caches a non-OK navigation (`LOG.md` Session 151). Not yet seen
+live: the first deploy's `verify-deploy` is the witness.
+
 Newest, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't
