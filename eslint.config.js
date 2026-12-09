@@ -108,6 +108,13 @@ export default tseslint.config(
     languageOptions: { globals: globals.node },
   },
   { files: ['eslint.config.js'], extends: [tseslint.configs.disableTypeChecked] },
+  // Plain-JS scripts shared with Marc's other apps (copy-lint.mjs): no tsconfig
+  // includes them, so they get the untyped rules and Node globals.
+  {
+    files: ['scripts/**/*.mjs'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: { globals: globals.node },
+  },
 
   // The whole core package: never the app, never a framework, never a canvas,
   // never the DOM (2026-08-28: view/tips.ts and view/figure.ts had been calling

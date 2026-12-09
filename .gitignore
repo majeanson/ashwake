@@ -12,3 +12,6 @@ test-results/
 playwright-report/
 # The stranger harness's transcripts: model output, large, regenerable.
 scripts/stranger/runs/
+
+# copy lint scratch (scripts/copy-lint.mjs)
+.copylint
