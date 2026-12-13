@@ -12002,3 +12002,25 @@ nothing real needed the fallback.
    rather than `/actuator/env` on purpose: a zone WAF rule that one day blocks
    actuator probes outright would answer 403 and fail the deploy for doing its
    job. `servesAFile` is unchanged and still treats any HTML answer as missing.
+
+### Session 152 — the pre-JS copies of the pitch are tested (2026-12-12)
+
+**Question:** can a change to `ui.pitch` still leave the three hand copies
+that are read before any script runs stale without anyone noticing?
+Unattended (DevHub). **Answer:** no longer; a unit test reads them.
+
+1. _The test._ `apps/game/src/shell/pitchCopies.test.ts`, beside
+   `ciImage.test.ts`, which already reads repo files from disk. The manifest's
+   `description` must equal fr-CA `ui.pitch`; the `<noscript>` block, tags
+   stripped and whitespace collapsed, must contain both pitches; `description`
+   and `og:description` must be each pitch's first sentence, fr-CA · en, which
+   is what they were. Each failure names the copy and the catalogue key.
+2. _Seen red._ Changing a word in the manifest, the noscript and the meta tag
+   failed all three. The first draft's noscript match passed by luck: the
+   page's comments mention `<noscript>`, and it matched one of them. It is
+   anchored on the `<p>` inside now.
+3. _Stale comments._ The head said the meta sentences came from a `tagline`
+   key; `text/` has no such key, so the comment names `ui.pitch` and the test.
+   The canonical's comment and the CI Verify step's still described the SPA
+   fallback that Session 151 removed; both now say what is true. No behaviour,
+   no `wrangler.toml`, no player-facing sentence moved.

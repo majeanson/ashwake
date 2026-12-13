@@ -235,9 +235,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       # Green CI is not a deploy. Ashwake 1's verifier, ported: /version.json
       # must report THIS commit, every hashed bundle the live index references
-      # must serve as a file rather than as the SPA fallback, and so must the
-      # board's font — Stage 2 learned that a font that cannot load is a board
-      # that cannot draw. Falls back to the workers.dev host of the same worker
-      # only when Cloudflare marks the 403 as its own bot challenge.
+      # must serve as a file (until 2026-12-09 a missing one came back as
+      # index.html with a 200), and so must the board's font — Stage 2 learned
+      # that a font that cannot load is a board that cannot draw — and a path
+      # that is not a file must answer 404. Falls back to the workers.dev host
+      # of the same worker only when Cloudflare marks the 403 as its own bot
+      # challenge.
       - name: Verify
         run: pnpm verify:deploy
