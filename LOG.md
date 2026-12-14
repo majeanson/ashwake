@@ -12024,3 +12024,19 @@ Unattended (DevHub). **Answer:** no longer; a unit test reads them.
    The canonical's comment and the CI Verify step's still described the SPA
    fallback that Session 151 removed; both now say what is true. No behaviour,
    no `wrangler.toml`, no player-facing sentence moved.
+
+### Session 153 — the ledgers say what main does (2026-12-13)
+
+**Question:** do STATUS and NEXT say what main does? Unattended (DevHub),
+docs only. **Answer:** now they do; each claim was grepped against the code.
+
+1. _NEXT §0 item 2_ leaves only D23 open: the knee, horizon 3 and caches
+   paying 10 are in `TUNING` and shipped 2026-10-24 (`296a3ee`). §3a's three
+   paragraphs were already struck by an earlier upkeep commit (`e104b7e`);
+   they stay struck, to move to `NEXT-HISTORY.md` in a later session. The
+   phone check they named, placements 22-40 at cost 1 and the later first
+   cache, is an open item in §1 now.
+2. _STATUS_ has a new checkpoint for Sessions 134-141, the knee and December's
+   upkeep. Unit tests: 1673 (the last job said 1670; Session 152's test added
+   three).
+3. Nothing in this was looked at on a phone.

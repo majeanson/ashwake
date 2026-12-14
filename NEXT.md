@@ -74,14 +74,11 @@ So the road to v2.0 is now:
    either body.
 2. **Then light D23**: delete the `ui.firstRun` flag in `meta/features.ts`
    so the first-run line is unconditional (built and tested dark on
-   2026-09-29, §3). D22 is ruled and needs nothing: the promise stays.
-   ~~And set `beaconHorizon: 3` and `cachePays: 10` (§3a, ruled 2026-09-29),
-   and the knee, `costGrace: 40`, `costRisesEvery: 10`, `pointsPerPop: 0.20`
-   (§3a, ruled 2026-10-01). Rule moves, so `sim.golden.txt` moves with
-   them.~~ **LANDED 2026-10-24, ahead of Session C, at Marc's word** (_"do it
-   now lets try it"_; `LOG.md` Session 127, "The knee lands"): all five dials
-   are in `TUNING`, KEEN NOSE is capped at 2, and the golden and the pin
-   snapshots moved in the merge. D23 is the part of this item still open.
+   2026-09-29, §3). D22 is ruled and needs nothing: the promise stays. The
+   dials that used to sit here (`beaconHorizon: 3`, `cachePays: 10`, the
+   knee) shipped on 2026-10-24, before Session C, by Marc's choice (_"do it
+   now lets try it"_; `296a3ee`, `LOG.md` Session 127's last paragraph). D23
+   is all that is left of this item.
 3. **Then the cutover** (§5c, `CUTOVER.md`), and v2.0.
 
 The friends keep playing through all of it — Marc: _"carry on forward while
@@ -121,6 +118,11 @@ nothing the first card does not say.
 - **The links**: concept words are tappable everywhere now, and every card
   has COMMENT JOUER › at its foot. Does the footer read as quiet or as
   clutter, and does a term tap inside the manual land where you expect?
+- **The knee, now live (2026-10-24, Session 127)**: placements 22-40 cost 1
+  now, and the first cache is two placements later in the tutorial (the
+  tenth, not the eighth). Marc's 2026-08-18 _"easier gradually with relics,
+  not at the start"_ is the line it bends. Does the start feel too easy, and
+  does the tutorial's wait for its cache read well?
 - **Two fewer interruptions**: the first SITE and the first relic are NEW
   chips now, not cards. Did you notice them, and did you tap?
 

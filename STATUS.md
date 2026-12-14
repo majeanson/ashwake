@@ -4,6 +4,42 @@ What is DONE and VERIFIED, so future work starts from trust instead of
 re-checking. Updated at checkpoints only. The reasoning lives in `LOG.md`; the
 rules in `CLAUDE.md`.
 
+Newest, **2026-12-13 — the ledgers say what `main` does (`LOG.md` Session
+153): the stranger harness and the shorter walk, the knee, and December's
+upkeep, none of it yet looked at on a phone.** What is on `main` and verified
+by the checks, in the order it landed:
+
+- _Sessions 134-141 (2026-10-14 to 10-23)._ `pnpm stranger` plays the first run
+  with a model that never read the repo and writes `STRANGER.md` (Session
+  140). The walk is shorter: about 250 words before the first pop, untaught
+  controls hidden, and a first ending that is only the score, the relics, the
+  shop and NEW RUN (Session 139). A person's review of the first minute on a
+  375 px phone landed in four passes (Session 141): no card between two taps,
+  one thing before the first tap, POP says POP, the camera keeps new edges in
+  view, DAILY on a first-timer's front door, and, in the fourth, the
+  `format:check` fix that had kept two pushes from deploying.
+- _The knee, 2026-10-24 (`296a3ee`, `LOG.md` Session 127's last paragraph)._
+  `costGrace` 40, `costRisesEvery` 10, `pointsPerPop` 0.20, `cachePays` 10,
+  `beaconHorizon` 3 are in `TUNING`; KEEN NOSE is capped at 2. It shipped
+  before Session C, at Marc's word, and moved `sim.golden.txt` and the pins.
+  Session 143 then made the keys-alone e2e walk leave the spot it is on, so
+  it finishes under the knee.
+- _December upkeep (`git log --since=2025-11-01`)._ An unknown path is a real
+  404 (`not_found_handling`, `dist/404.html`, and `verify-deploy` checks
+  `/no-such-page`); the manifest `description` is the catalogue pitch, and the
+  `<noscript>` says both pitches; a unit test reads those pre-JS copies
+  (Session 152). The Dependabot batches landed with troika held at 0.52.5,
+  because drei still asks for `^0.52.4` and a second troika broke the renderer
+  bar. `cards.spec.ts` THE FOUR GROUNDS places its tile with `placeOneTile`,
+  and the e2e takes its port from `E2E_PORT`.
+
+Checked on 2026-12-13: `pnpm test` is 1673 unit tests (1565 at Session 132);
+the other checks are named in `LOG.md` Session 153. What this checkpoint does
+NOT claim: any look on a phone. Round thirteen (`NEXT.md` §1) is still
+unanswered, and so is the knee's own check (placements 22-40 cost 1, the first
+cache two placements later in the tutorial). Session C has not run, D23 is
+open (`ui.firstRun` is still a flag), and the 404 has not been seen live.
+
 Small since: **2026-12-08 — the install manifest's `description` is the
 catalogue `pitch`, word for word** (`LOG.md` Session 149).
 
@@ -16,7 +52,7 @@ as `404.html`, not the game shell with a 200; `verify-deploy` checks it and the
 worker never caches a non-OK navigation (`LOG.md` Session 151). Not yet seen
 live: the first deploy's `verify-deploy` is the witness.
 
-Newest, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
+Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't
 be afraid to change."_ Thirty-three named ideas are nine concepts —
