@@ -12040,3 +12040,22 @@ docs only. **Answer:** now they do; each claim was grepped against the code.
    upkeep. Unit tests: 1673 (the last job said 1670; Session 152's test added
    three).
 3. Nothing in this was looked at on a phone.
+
+### Session 154 — the browser image follows the lockfile (2026-12-16)
+
+**Question:** can a Dependabot bump of `@playwright/test` land without
+somebody moving the container tag in `ci.yml` by hand? Unattended (DevHub).
+**Answer:** it should now; the first CI run after landing is the proof.
+
+1. _The change._ A `versions` job greps the `packages:` entry out of
+   `pnpm-lock.yaml`, with no install, and `smoke` and `e2e` take their image
+   tag from its output. Anything but exactly one x.y.z fails it, which skips
+   `smoke` and so blocks the deploy. `deploy` did not move, and `e2e` still
+   gates nothing.
+2. _The test._ `ciImage.test.ts` used to compare the two tags with the
+   lockfile, which is what went red on 2026-12-08 and 2026-12-15. It now holds
+   that no version is written out, that both jobs take the `versions` output,
+   and that the lockfile has the one line the job looks for.
+3. _Seen red._ Each assertion was broken in turn and failed. The job's script,
+   run locally, printed 1.66.0, the tag it replaces, and exited 1 on a lockfile
+   with no version, with two, and with a prerelease.

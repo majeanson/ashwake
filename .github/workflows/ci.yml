@@ -93,21 +93,48 @@ jobs:
       # it is a division of labour with the step before it.
       - run: pnpm bake
 
+  # THE IMAGE TAG COMES FROM THE LOCKFILE (2026-12-16). `smoke` and `e2e` run
+  # in Playwright's own image, whose tag has to be the version the lockfile
+  # installs. The tag used to be written out in both jobs and moved by hand, so
+  # every Dependabot bump of `@playwright/test`, which moves only the lockfile,
+  # went red until somebody did (2026-12-08, 2026-12-15).
+  #
+  # It reads the `packages:` entry alone. `snapshots:` repeats the key, and
+  # only a `packages:` entry has `resolution:` on the line under it. Anything
+  # but exactly one x.y.z fails here, in words; that skips `smoke`, and a
+  # skipped `smoke` blocks the deploy, which is what we want.
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      playwright: ${{ steps.lockfile.outputs.playwright }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: lockfile
+        run: |
+          found=$(grep -A1 "^  '@playwright/test@" pnpm-lock.yaml | grep -B1 "^    resolution:" | grep "^  '" | cut -d"'" -f2 | cut -d@ -f3)
+          if [[ ! "$found" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::expected exactly one x.y.z @playwright/test in pnpm-lock.yaml, found:" $found
+            exit 1
+          fi
+          echo "Playwright $found"
+          echo "playwright=$found" >> "$GITHUB_OUTPUT"
+
   # ONE browser test gates the deploy (2026-09-16). The full `e2e` job below
   # gates nothing, by Marc's ruling — it can fail on a stopwatch, and five such
   # failures once kept six finished commits off the phone. This is the middle
   # path: the boot test alone, on Chromium, with retries, so a renderer that
   # crashes on boot cannot reach production with a green tick beside it.
   smoke:
+    needs: versions
     runs-on: ubuntu-latest
     timeout-minutes: 12
     # In Playwright's image too, since 2026-09-30, after `e2e` passed in it on
     # three commits running. This job GATES the deploy and its ceiling is
     # twelve minutes, so the slow apt mirror that cost `e2e` sixteen (see that
-    # job) would have blocked a deploy outright here. `ciImage.test.ts` holds
-    # this tag to the lockfile's Playwright along with `e2e`'s.
+    # job) would have blocked a deploy outright here. The tag comes from the
+    # lockfile through `versions`, like `e2e`'s.
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.versions.outputs.playwright }}-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7
@@ -145,6 +172,7 @@ jobs:
   # It installs and builds for itself because jobs share no filesystem;
   # `pnpm test:e2e` already builds.
   e2e:
+    needs: versions
     runs-on: ubuntu-latest
     # AND A CEILING, because this job hung for sixty-nine minutes (2026-09-12).
     #
@@ -167,10 +195,11 @@ jobs:
     # in Playwright's own image, which ships both engines and every system
     # package they need, and there is no apt step at all. The tag MUST be the
     # lockfile's Playwright version, or the runner looks for browsers the
-    # image does not have; `apps/game/src/shell/ciImage.test.ts`, in the
-    # gating `ci` job, holds the two together.
+    # image does not have. Since 2026-12-16 the `versions` job reads it from
+    # there; `apps/game/src/shell/ciImage.test.ts`, in the gating `ci` job,
+    # fails if a version is ever written out here again.
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.versions.outputs.playwright }}-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@v7

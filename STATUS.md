@@ -2176,13 +2176,16 @@ playable. Nothing has been seen on a phone.**
   Sessions 142, 144). three 0.187; `troika-three-text` held at exactly 0.52.5
   because drei 10.7.9 asks for `^0.52.4`, and a second troika costs the
   renderer 25–31 KB gzipped (`pnpm budget` catches it).
-- **CI kit** (2026-11-25). All four jobs in `ci.yml` (`ci`, `smoke`, `e2e`,
+- **CI kit** (2026-11-25). Four jobs in `ci.yml` (`ci`, `smoke`, `e2e`,
   `deploy`) install through the shared `./.github/actions/setup`. Node is held
-  at 22 in every job on purpose; the action's own default is 26.
-  `smoke` and `e2e` run in `mcr.microsoft.com/playwright:v1.65.1-noble`,
-  whose tag must match `@playwright/test`; `apps/game/src/shell/ciImage.test.ts`
-  in the gating `ci` job holds the two together. Dependabot opens npm PRs
-  weekly (Monday, minor and patch grouped) and Actions PRs monthly.
+  at 22 in all four on purpose; the action's own default is 26.
+  `smoke` and `e2e` run in Playwright's own image. A fifth job, `versions`,
+  installs nothing and reads that image's tag from `pnpm-lock.yaml`
+  (2026-12-16, `LOG.md` Session 154), so a `@playwright/test` bump moves it;
+  `apps/game/src/shell/ciImage.test.ts` in the gating `ci` job fails if a
+  version is written out there again. Not yet seen in a CI run. Dependabot
+  opens npm PRs weekly (Monday, minor and patch grouped) and Actions PRs
+  monthly.
 - **The OFL text is vendored.** `scripts/notices.ts` reads it from
   `docs/licences/OFL-1.1.txt`, because three 0.187 no longer ships
   `examples/fonts`, where it used to come from (2026-11-25).
