@@ -450,7 +450,7 @@ export const STRINGS_FR: Strings = {
       spent: (placements, unripe) =>
         `L’expédition est finie${D}: ${placements} poses dépensées. ` +
         (unripe > 0
-          ? `${unripe} tuile${pl(unripe, '', 's')} encore debout, jamais récoltée${pl(unripe, '', 's')}.`
+          ? `${unripe} tuile${pl(unripe, '', 's')} restée${pl(unripe, '', 's')} debout sans être récoltée${pl(unripe, '', 's')}.`
           : `Tout ce que tu as bâti a été récolté.`),
     },
     rarity: {
