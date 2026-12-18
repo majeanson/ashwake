@@ -29,7 +29,8 @@ import type { Workspace } from './program';
  * A FOURTH was added on 2026-09-10 and retired the same day: read in its own
  * file AND by a spec. It shipped seventy-four rows, every one of them a unit
  * test importing its unit, and `alsoTestedCount` carries what is left of it —
- * a number in the header. The argument is at the branch.
+ * a number in the console summary (not in `SWEEP.md`, which would then change
+ * whenever a spec is added). The argument is at the branch.
  *
  * **The compiler answers, not a grep.** `findReferences` resolves re-exports,
  * aliased imports, type-only imports and JSX identifiers — four things this
@@ -125,7 +126,7 @@ function readers(w: Workspace, file: ts.SourceFile, name: ts.Identifier): Reader
 
 /**
  * How many exports the last module pass found read in their own file AND by a
- * spec — the category retired below, kept as a number for the header.
+ * spec — the category retired below, kept as a number for the console summary.
  *
  * A module-level `let` and not a return value, because `index.ts` drives the
  * passes through one `{ name, run }` list and a second channel on that shape
@@ -221,7 +222,7 @@ export function moduleSweep(w: Workspace): readonly Finding[] {
          * 2026-09-08 sweep demoted twelve file-internal exports and left the
          * ones a spec imports alone.
          *
-         * It is COUNTED rather than dropped, in the report's header, so the
+         * It is COUNTED rather than dropped, in the console summary, so the
          * number is still there for anyone who wants to argue the other way.
          * The tests-only case one branch up — where nothing in production
          * reads it at all — is the one that stays a finding, and it caught

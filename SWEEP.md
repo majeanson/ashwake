@@ -2,7 +2,7 @@
 
 Written by `pnpm sweep`. **Do not edit by hand** — regenerate it.
 
-Walked **357 files** over 5 passes covering the six rituals in `CLAUDE.md` — the catalogue is the field pass taught to recurse, and `fields.ts` says why. **0 findings**, 76 absorbed by `scripts/sweep/allow.ts` (76 rulings). A further 84 exports are read in their own file AND by their own spec, which is not a finding — `modules.ts` carries the argument.
+5 passes covering the six rituals in `CLAUDE.md` — the catalogue is the field pass taught to recurse, and `fields.ts` says why. **0 findings**, 76 absorbed by `scripts/sweep/allow.ts` (76 rulings). An export read in its own file AND by its own spec is not a finding — `modules.ts` carries the argument.
 
 ## module — 0
 

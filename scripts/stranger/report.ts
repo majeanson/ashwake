@@ -6,8 +6,9 @@ import type { StrangerRun } from './run';
 
 /**
  * STRANGER.md — one report, in the sim's own table so the stranger's row
- * reads beside the policies'. Like `SWEEP.md`, the header says what it walked
- * and what it could not see, so a partial run cannot pass as the record.
+ * reads beside the policies'. Its header says what it walked and what it
+ * could not see, so a partial run cannot pass as the record. (`SWEEP.md` no
+ * longer states its file count for a different reason — see `sweep/index.ts`.)
  */
 
 export type Graded = StrangerRun & { readonly verdict: Verdict | null };

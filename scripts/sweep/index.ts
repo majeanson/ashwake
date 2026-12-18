@@ -20,11 +20,13 @@ import { ROOT, workspace } from './program';
  * for making it CI-blocking is written in `PASS.md` P1 — one clean run with an
  * empty allowlist delta — so a later session does not have to invent one.
  *
- * **The header says what it walked**, which is the lesson the screen audit
- * paid for: its `afterAll` wrote `report.md` unconditionally, so a filtered
- * run silently replaced the committed table with an empty one. A report that
- * cannot say how complete it is will eventually pass off a partial run as the
- * record.
+ * **The console says what it walked** (files, and exports read by their own
+ * spec), which is the lesson the screen audit paid for: its `afterAll` wrote
+ * `report.md` unconditionally, so a filtered run silently replaced the
+ * committed table with an empty one. The two counts are NOT written to
+ * `SWEEP.md`: they move with ordinary work, and on 2026-12-13 one added test
+ * file (99703b7, 356 to 357) turned CI red with 0 findings, because `ci.yml`
+ * diffs the file.
  */
 
 const PASSES = [
@@ -104,6 +106,11 @@ function main(): void {
    * which is the one worth having — and the duration was never anything but a
    * remark about the machine that happened to run it. Both still print to
    * stdout, where a person watching a 100-second command wants them.
+   *
+   * The file count and the also-tested count went the same way on 2026-12-13:
+   * adding one clean test file moved both, and main went red with no finding.
+   * What stays in the file changes only when a finding or a ruling does,
+   * which is the one thing the diff is meant to catch.
    */
   const lines: string[] = [];
   lines.push('# SWEEP.md — what the rituals found, run by a program');
@@ -111,12 +118,11 @@ function main(): void {
   lines.push('Written by `pnpm sweep`. **Do not edit by hand** — regenerate it.');
   lines.push('');
   lines.push(
-    `Walked **${w.files.length} files** over ${PASSES.length} passes covering the six rituals ` +
+    `${PASSES.length} passes covering the six rituals ` +
       `in \`CLAUDE.md\` — the catalogue is the field pass taught to recurse, and \`fields.ts\` ` +
       `says why. **${live.length} findings**, ${ruled.length} absorbed by ` +
-      `\`scripts/sweep/allow.ts\` (${ALLOW.length} rulings). A further ${alsoTestedCount()} ` +
-      `exports are read in their own file AND by their own spec, which is not a finding — ` +
-      `\`modules.ts\` carries the argument.`,
+      `\`scripts/sweep/allow.ts\` (${ALLOW.length} rulings). An export read in its own file ` +
+      `AND by its own spec is not a finding — \`modules.ts\` carries the argument.`,
   );
   lines.push('');
   if (orphaned.length > 0) {
@@ -149,10 +155,11 @@ function main(): void {
   }
 
   writeFileSync(join(ROOT, 'SWEEP.md'), lines.join('\n'), 'utf8');
-  // The date and the duration live here rather than in the file — see the note
-  // above the header for why.
+  // The date, the duration and the two counts live here rather than in the
+  // file — see the note above the header for why.
   console.log(
     `sweep: ${live.length} findings, ${ruled.length} ruled, ` +
+      `${alsoTestedCount()} also read by their own spec, ` +
       `${w.files.length} files in ${((Date.now() - started) / 1000).toFixed(1)}s ` +
       `on ${today()} — SWEEP.md written`,
   );

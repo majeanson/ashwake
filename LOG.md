@@ -12059,3 +12059,17 @@ somebody moving the container tag in `ci.yml` by hand? Unattended (DevHub).
 3. _Seen red._ Each assertion was broken in turn and failed. The job's script,
    run locally, printed 1.66.0, the tag it replaces, and exited 1 on a lockfile
    with no version, with two, and with a prerelease.
+
+### Session 155 — SWEEP.md stops counting files (2026-12-17)
+
+**Question:** can a clean file be added without `git diff --exit-code -- SWEEP.md`
+going red? Unattended (DevHub). **Answer:** yes; shown below.
+
+1. _The fault._ On 2026-12-13 `99703b7` added one test file, "Walked 356
+   files" became 357, and main went red with 0 findings.
+2. _The change._ The file count and the also-tested count are out of the
+   written header; the console summary prints both. What is left (passes,
+   findings, absorbed, rulings) moves only when a finding or a ruling does.
+3. _Proof._ See the final run notes: a temporary clean test file left
+   `SWEEP.md` byte-identical and moved the console count by one; a temporary
+   unused export exited non-zero and changed it.
