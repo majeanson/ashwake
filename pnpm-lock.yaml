@@ -78,15 +78,15 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
       troika-three-text:
-        specifier: 0.52.5
-        version: 0.52.5(three@0.187.0)
+        specifier: 0.54.0
+        version: 0.54.0(three@0.187.0)
     devDependencies:
       '@babel/core':
         specifier: ^8.1.7
         version: 8.1.9
       '@rolldown/plugin-babel':
         specifier: ^0.3.2
-        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.17)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.20)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
       '@testing-library/jest-dom':
         specifier: ^8.0.0
         version: 8.0.0(@testing-library/dom@10.4.1)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))
@@ -107,7 +107,7 @@ importers:
         version: 0.187.0
       '@vitejs/plugin-react':
         specifier: ^6.3.1
-        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.17)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.20)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
       babel-plugin-react-compiler:
         specifier: ^1.0.0
         version: 1.0.0
@@ -136,6 +136,10 @@ packages:
 
   '@babel/code-frame@7.29.17':
     resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/code-frame@7.29.20':
+    resolution: {integrity: sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/code-frame@8.1.8':
@@ -204,6 +208,10 @@ packages:
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-validator-identifier@7.29.20':
+    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@8.1.8':
     resolution: {integrity: sha512-AsMTyD+ItvJOXOuGcAWztopWLgcJ1lm8EJzuaPLRF73jsQoQav09idG8ytLXKVixDZuaaU/x0Udp8+c9ixlj9w==}
     engines: {node: ^22.18.0 || >=24.11.0}
@@ -245,6 +253,10 @@ packages:
 
   '@babel/runtime@7.29.17':
     resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/runtime@7.29.7':
@@ -1352,8 +1364,8 @@ packages:
   bcp-47@3.0.1:
     resolution: {integrity: sha512-yQfnwU37ZGoP8z+g4rKCp9JtsrFWlWxI3xJXo/M47HX5YBibBzFjlYUUho7gtaOdZ+mtEqEpbJbw68nI6WoKqA==}
 
-  bidi-js@1.0.3:
-    resolution: {integrity: sha512-RKshQI1R3YQ+n9YJz2QQ147P66ELpa1FQEg20Dk8oW9t2KgLbpDLLp9aGZ7y8WHSshDknG0bknqGw5/tyCs5tw==}
+  bidi-js@1.1.0:
+    resolution: {integrity: sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==}
 
   brace-expansion@5.1.0:
     resolution: {integrity: sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==}
@@ -2114,13 +2126,26 @@ packages:
     peerDependencies:
       three: '>=0.125.0'
 
+  troika-three-text@0.54.0:
+    resolution: {integrity: sha512-QaVQcG3VOflkjIznBmRWEMmksac/6dW3BxWtypS0fkjB0TmeZuI8BJfz4927/5bEjZIvIhESeMRLtt6X4CXMMw==}
+    peerDependencies:
+      three: '>=0.125.0'
+
   troika-three-utils@0.52.5:
     resolution: {integrity: sha512-WsePbcX8RtfidRfsxK1eCZCjF81ZDzAKHH/evLs0hdV2wpoCb0vArGZHdzdOJrSS3k4zfdtbKDaBh8+phkrYnw==}
     peerDependencies:
       three: '>=0.125.0'
 
+  troika-three-utils@0.54.0:
+    resolution: {integrity: sha512-J+QMbn6axRJbTW7UjLD5Xs7YAjsjeda2FKB/dwURSokKT593mu5FjsBGtfAtVDPy4+A9K62RDfkx9QncY2wdGg==}
+    peerDependencies:
+      three: '>=0.125.0'
+
   troika-worker-utils@0.52.0:
     resolution: {integrity: sha512-W1CpvTHykaPH5brv5VHLfQo9D1OYuo0cSBEUQFFT/nBUzM8iD6Lq2/tgG/f1OelbAS1WtaTPQzE5uM49egnngw==}
+
+  troika-worker-utils@0.54.0:
+    resolution: {integrity: sha512-J80blFJpQmM2dH9saOYBzVSnygf7k/R2+wKq496RA7unD6pH8Hnm/3dHuxvalOEoyqXsPvQAqrohNlEdvGn7Ew==}
 
   ts-algebra@2.0.0:
     resolution: {integrity: sha512-FPAhNPFMrkwz76P7cdjdmiShwMynZYN6SgOujD1urY4oNm80Ou9oMdmbR45LotcKOXoy7wSmHkRFE6Mxbrhefw==}
@@ -2419,6 +2444,12 @@ snapshots:
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
+  '@babel/code-frame@7.29.20':
+    dependencies:
+      '@babel/helper-validator-identifier': 7.29.20
+      js-tokens: 4.0.0
+      picocolors: 1.1.1
+
   '@babel/code-frame@8.1.8':
     dependencies:
       '@babel/helper-validator-identifier': 8.1.8
@@ -2527,6 +2558,8 @@ snapshots:
 
   '@babel/helper-validator-identifier@7.29.17': {}
 
+  '@babel/helper-validator-identifier@7.29.20': {}
+
   '@babel/helper-validator-identifier@8.1.8': {}
 
   '@babel/helper-validator-option@7.29.17': {}
@@ -2558,6 +2591,8 @@ snapshots:
   '@babel/runtime@7.29.15': {}
 
   '@babel/runtime@7.29.17': {}
+
+  '@babel/runtime@7.29.20': {}
 
   '@babel/runtime@7.29.7': {}
 
@@ -3178,14 +3213,14 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.5.1':
     optional: true
 
-  '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.17)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
+  '@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.20)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
     dependencies:
       '@babel/core': 8.1.9
       artichokie: 0.4.5
       picomatch: 4.0.7
       rolldown: 1.5.1
     optionalDependencies:
-      '@babel/runtime': 7.29.17
+      '@babel/runtime': 7.29.20
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
 
   '@rolldown/pluginutils@1.1.1': {}
@@ -3198,8 +3233,8 @@ snapshots:
 
   '@testing-library/dom@10.4.1':
     dependencies:
-      '@babel/code-frame': 7.29.17
-      '@babel/runtime': 7.29.17
+      '@babel/code-frame': 7.29.20
+      '@babel/runtime': 7.29.20
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       dom-accessibility-api: 0.5.16
@@ -3403,12 +3438,12 @@ snapshots:
       '@use-gesture/core': 10.3.1
       react: 19.3.1
 
-  '@vitejs/plugin-react@6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.17)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
+  '@vitejs/plugin-react@6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.20)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
     optionalDependencies:
-      '@rolldown/plugin-babel': 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.17)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.20)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
       babel-plugin-react-compiler: 1.0.0
 
   '@vitest/mocker@5.1.2(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))':
@@ -3467,7 +3502,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  bidi-js@1.0.3:
+  bidi-js@1.1.0:
     dependencies:
       require-from-string: 2.0.2
 
@@ -4226,17 +4261,31 @@ snapshots:
 
   troika-three-text@0.52.5(three@0.187.0):
     dependencies:
-      bidi-js: 1.0.3
+      bidi-js: 1.1.0
       three: 0.187.0
       troika-three-utils: 0.52.5(three@0.187.0)
       troika-worker-utils: 0.52.0
+      webgl-sdf-generator: 1.1.1
+
+  troika-three-text@0.54.0(three@0.187.0):
+    dependencies:
+      bidi-js: 1.1.0
+      three: 0.187.0
+      troika-three-utils: 0.54.0(three@0.187.0)
+      troika-worker-utils: 0.54.0
       webgl-sdf-generator: 1.1.1
 
   troika-three-utils@0.52.5(three@0.187.0):
     dependencies:
       three: 0.187.0
 
+  troika-three-utils@0.54.0(three@0.187.0):
+    dependencies:
+      three: 0.187.0
+
   troika-worker-utils@0.52.0: {}
+
+  troika-worker-utils@0.54.0: {}
 
   ts-algebra@2.0.0: {}
 
