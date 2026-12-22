@@ -56,6 +56,11 @@ Small since: **2026-12-22 — both pitches are also hidden ordinary text inside
 #root**, for text fetchers that drop `<noscript>`; the first render replaces it
 (`LOG.md` Session 156).
 
+Small since: **2026-12-22 — the toast and the two notices stay in the
+accessibility tree while empty**, at no height, where they were
+`display: none`; nothing visible moved (`LOG.md` Session 157). Not yet heard on
+a real screen reader.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

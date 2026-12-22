@@ -4059,8 +4059,10 @@ function Game() {
           It moved INSIDE the board host so it can be laid over the board's own
           bottom edge (Marc: *"we DON'T lose any height space and have maximum
           map"*). It was a permanent 22px band above the hand, empty most of the
-          time. Being in the DOCUMENT and being in the LAYOUT are different
-          things, and only the first is what a live region needs.
+          time. What a live region needs is to be in the document AND rendered,
+          not to take any room: `.toast:empty` leaves it there at no height,
+          and is not `display: none`, which a screen reader reads as absent
+          (2026-12-22).
 
           Over the board is also where the eye already is — which was the
           argument for making a pop a card in the first place.
@@ -4858,8 +4860,10 @@ function Game() {
         world may not survive this browser are the two most important sentences
         this game says without being asked, and neither was announced. The
         paragraphs are unconditional now and the BUTTONS are what come and go;
-        `.toast:empty` keeps an empty one out of the layout, which is the same
-        trick the toast uses.
+        `.notice-line:empty` takes the padding and the ground off an empty one,
+        so it is on the page at no height, as the toast is. It was
+        `display: none` until 2026-12-22, which takes a region out of the
+        accessibility tree: on the page, and still arriving with its text.
       */}
       {/* Nothing pops over a film, a notice included; it waits, and is there
           again when the film closes. */}

@@ -12080,3 +12080,20 @@ Unattended (DevHub): answers the stranger walk of 2026-12-13, which fetched the
 page as text and read only "Ashwake", because text fetchers drop `<noscript>`;
 both pitches now also sit in a visually hidden block inside #root, held to
 `ui.pitch` by `pitchCopies.test.ts`, and nothing visible moved.
+
+### Session 157 — an empty live region is still a region (2026-12-22)
+
+**Question:** are the toast and the two notices in the accessibility tree before
+they speak? Unattended (DevHub). **Answer:** they were not; they are now.
+
+1. _The fault._ `.toast:empty` and `.notice-line:empty` were `display: none`,
+   so each region reached a screen reader together with its first sentence: the
+   case the comments in `App.tsx` say they avoid.
+2. _The change._ An empty one is rendered at no height, with no padding, no
+   ground and no taps. `.notices` lost its `gap`, which an empty line would
+   have made room for; two notices that both speak keep the same space as a
+   margin. The hiding during a film stays.
+3. _Proof._ A new test in `a11y.spec.ts` failed on the old CSS and passes on
+   this one. At 375x667 the toast, a lone notice of either kind and the pair
+   measured the same boxes before and after.
+4. No screen reader was used, and nobody looked at this on a phone.

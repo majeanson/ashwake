@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AUDIT_IN_PAGE } from './audit/audit';
-import { boardDrawn, watchErrors } from './helpers';
+import { begin, boardDrawn, watchErrors } from './helpers';
 
 /**
  * A WHOLE RUN, WITHOUT A POINTER (`PASS.md` P4.3).
@@ -619,4 +619,44 @@ test('the spoken-screen axis catches what it claims to', async ({ page }) => {
   expect(planted, 'a focusable control inside aria-hidden went unreported').toContain(
     'focusable-but-hidden #plant-hidden',
   );
+});
+
+/**
+ * AN EMPTY REGION IS STILL A REGION (2026-12-22).
+ *
+ * All three were `display: none` while empty, which takes an element out of the
+ * accessibility tree: each region arrived together with its first sentence, the
+ * case a reader is not sure to announce. So: on the page, holding nothing,
+ * rendered, and no taller than nothing.
+ *
+ * What this cannot say is that a screen reader speaks. It holds the condition.
+ */
+test('the live regions are rendered while they have nothing to say', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/?seed=7&taught=1');
+  await begin(page);
+  await expect(page.locator("[data-hud='stats']")).toBeVisible();
+  await boardDrawn(page);
+
+  for (const [sel, count] of [
+    ['.toast', 1],
+    ['.notice-line', 2],
+  ] as const) {
+    const regions = page.locator(sel);
+    await expect(regions).toHaveCount(count);
+    for (let i = 0; i < count; i += 1) {
+      const region = regions.nth(i);
+      await expect(region, `${sel} ${i} was saying something`).toBeEmpty();
+      await expect(region, `${sel} ${i} left the accessibility tree`).not.toHaveCSS(
+        'display',
+        'none',
+      );
+      await expect(region).toHaveCSS('visibility', 'visible');
+      await expect(region, `${sel} ${i} could take a tap`).toHaveCSS('pointer-events', 'none');
+      expect(
+        await region.evaluate((el) => el.getBoundingClientRect().height),
+        `${sel} ${i} takes a strip of the board`,
+      ).toBe(0);
+    }
+  }
 });

@@ -1818,7 +1818,7 @@ a:visited {
  * band for a sentence that is usually absent is exactly what the second
  * declaration's own docblock argues against. `.toast:empty` existed to undo it.
  *
- * One declaration, no floor, and `:empty` kept for the padding and the ground
+ * One declaration, no floor, and `:empty` below for the padding and the ground
  * an empty paragraph would otherwise still paint.
  */
 .toast,
@@ -1829,9 +1829,22 @@ a:visited {
   color: var(--ink-dim);
 }
 
+/*
+ * EMPTY IS NOT ABSENT (2026-12-22). This was `display: none`, which takes an
+ * element out of the accessibility tree as well as the layout, so each region
+ * reached a screen reader together with its first sentence: the unreliable case
+ * these paragraphs are always on the page to avoid. `visibility: hidden` and
+ * the `hidden` attribute have the same fault. So an empty one stays rendered
+ * and costs nothing: no height, no paint, and no tap taken from the board. The
+ * pseudo-class outranks every later `.toast` and `.update`.
+ */
 .toast:empty,
 .notice-line:empty {
-  display: none;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: none;
 }
 
 /*
@@ -1888,10 +1901,10 @@ a:visited {
  * Marc: *"be thorough in ui/ux so we DON'T lose any height space and have
  * maximum map."* It is a live region, so it has to be in the document before
  * its text changes or nothing announces it — which meant a permanent 22px
- * band above the hand, empty most of the time, on every screen size. Being in
- * the document and being in the LAYOUT are different things: it is absolutely
- * positioned at the bottom of the board host now, still present, still
- * announced, and costing nothing when it has nothing to say.
+ * band above the hand, empty most of the time, on every screen size. Being
+ * rendered and taking ROOM are different things: it is absolutely positioned
+ * at the bottom of the board host now, still present, still announced, and no
+ * height at all when it has nothing to say (`.toast:empty`, above).
  *
  * Over the board it is talking about, which is also where the eye already is.
  * The ground behind it is the board's, so the text carries the panel it is
@@ -3430,6 +3443,9 @@ a:visited {
  * second one pushes the first up. Pass-through, because a stack that covers
  * the bottom of the board must not eat a tap where it has nothing to say —
  * `.update` below takes its own events back.
+ *
+ * No `gap` (2026-12-22): an empty notice is still a flex item, and a gap beside
+ * it would lift a lone one. The space is a margin between two that both speak.
  */
 .notices {
   position: absolute;
@@ -3440,8 +3456,11 @@ a:visited {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--gap);
   pointer-events: none;
+}
+
+.notice-line:not(:empty) ~ .notice-line:not(:empty) {
+  margin-top: var(--gap);
 }
 
 /*
