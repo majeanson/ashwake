@@ -12073,3 +12073,10 @@ going red? Unattended (DevHub). **Answer:** yes; shown below.
 3. _Proof._ See the final run notes: a temporary clean test file left
    `SWEEP.md` byte-identical and moved the console count by one; a temporary
    unused export exited non-zero and changed it.
+
+### Session 156 — the pitch is ordinary text in the page (2026-12-22)
+
+Unattended (DevHub): answers the stranger walk of 2026-12-13, which fetched the
+page as text and read only "Ashwake", because text fetchers drop `<noscript>`;
+both pitches now also sit in a visually hidden block inside #root, held to
+`ui.pitch` by `pitchCopies.test.ts`, and nothing visible moved.

@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { STRINGS_EN, STRINGS_FR } from '@text/index';
 
 /**
- * THE PITCH IS COPIED BY HAND INTO THREE PLACES READ BEFORE ANY JS RUNS
- * (2026-12-12).
+ * THE PITCH IS COPIED BY HAND INTO FOUR PLACES READ BEFORE ANY JS RUNS
+ * (2026-12-12; the hidden text inside #root, 2026-12-22).
  *
  * `ui.pitch` lives in the catalogue (D4), but the install manifest, the
- * `<noscript>` block and the head's description meta tags are read by a
- * browser or a crawler that never runs the bundle, so `text/` cannot feed
- * them — the stated pre-JS exception. Nothing checked the copies, so a change
- * to `pitch` would have left all three stale and nobody would have seen it.
+ * `<noscript>` block, the #root block and the head's description meta tags are
+ * read by a browser or a crawler that never runs the bundle, so `text/` cannot
+ * feed them — the stated pre-JS exception. Nothing checked the copies, so a
+ * change to `pitch` would have left them stale and nobody would have seen it.
  * This is that check: move the catalogue, and this goes red until the copies
  * move with it.
  */
@@ -47,6 +47,16 @@ describe('the pre-JS copies of the pitch', () => {
     const text = collapse((noscript ?? '').replace(/<[^>]*>/g, ' '));
     expect(text, 'index.html <noscript> drifted from fr-CA `ui.pitch`').toContain(FR);
     expect(text, 'index.html <noscript> drifted from en `ui.pitch`').toContain(EN);
+  });
+
+  it('the #root block holds both ui.pitch sentences as ordinary text', () => {
+    // Comments cut first: they describe the markup and could be matched instead.
+    const markup = html.replace(/<!--[\s\S]*?-->/g, '');
+    const root = /<div id="root">([\s\S]*?)<\/div>/.exec(markup)?.[1];
+    expect(root, 'index.html has no #root block').toBeDefined();
+    const text = collapse((root ?? '').replace(/<[^>]*>/g, ' '));
+    expect(text, 'index.html #root block drifted from fr-CA `ui.pitch`').toContain(FR);
+    expect(text, 'index.html #root block drifted from en `ui.pitch`').toContain(EN);
   });
 
   it('the description and og:description are each pitch’s first sentence, fr-CA · en', () => {

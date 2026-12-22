@@ -57,8 +57,10 @@
       never runs the bundle. They are French because that is what `lang` above
       declares and what a device with no stored choice opens in. The description
       and og:description are the first sentence of the catalogue's `ui.pitch`,
-      fr-CA then en, joined by ` · `; `apps/game/src/shell/pitchCopies.test.ts`
-      fails if they drift from it.
+      fr-CA then en, joined by ` · `. The other pre-JS copies are the hidden
+      `.prejs` block inside #root, the `<noscript>` below it, and the install
+      manifest's `description`; `apps/game/src/shell/pitchCopies.test.ts` fails
+      if any of them drifts from the catalogue.
     -->
     <title>Ashwake</title>
     <meta
@@ -270,6 +272,19 @@
         line-height: 1.6;
         margin: 0;
       }
+      /*
+       * Text for a reader that never paints (see the comment on #root): in
+       * the page, and never on the screen. A class rather than an attribute
+       * for the same CSP reason as `.floor`.
+       */
+      .prejs {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
       html,
       body,
       #root {
@@ -286,7 +301,27 @@
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!--
+      THE PITCH, AS ORDINARY TEXT (2026-12-22).
+
+      The stranger walk of 2026-12-13 fetched this page as plain text and read
+      one word, "Ashwake": text fetchers and many unfurlers drop `<noscript>`,
+      which is where both pitches were. So they are here too, in a block the
+      phone never shows. `createRoot` in `main.tsx` replaces everything inside
+      #root on the first render, so nothing here outlives the boot. No link: a
+      "play" link would only lead back to this page.
+    -->
+    <div id="root">
+      <section class="prejs">
+        <h1>Ashwake</h1>
+        <p lang="fr-CA">
+          Pose des tuiles, fais-les mûrir, récolte. Une partie dure quelques minutes.
+        </p>
+        <p lang="en">
+          Place tiles, let them ripen, pop them for points. A run takes a few minutes.
+        </p>
+      </section>
+    </div>
     <!--
       WHAT THE GAME IS, FOR A READER WITH NO SCRIPT (2026-12-08).
 
