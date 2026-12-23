@@ -12097,3 +12097,29 @@ they speak? Unattended (DevHub). **Answer:** they were not; they are now.
    this one. At 375x667 the toast, a lone notice of either kind and the pair
    measured the same boxes before and after.
 4. No screen reader was used, and nobody looked at this on a phone.
+
+### Session 158 — a restored backup stays restored (2026-12-23)
+
+**Question:** after RESTORE, is the backup what the app goes on using?
+Unattended (DevHub). **Answer:** it was not; it is now.
+
+1. _The fault._ RESTORE replaced the disk and nothing else. `useDevice` still
+   held the purse, the lessons and the settings from before it, so the next
+   lesson told saved the old purse over the restored one, and `enterWorld` was
+   handed the old slot and wrote that back too. The new unit test read 0 relics
+   and slot 1 where the backup held 412 and slot 2.
+2. _The change._ `useDevice` has a `restore`: flush the keeper, replace the
+   disk, read every fact back, then a keeper for the world the backup left
+   open. The readers are the mount's own, moved out of its initialisers, and
+   they write nothing. `App` then enters that world. No reload.
+3. _Two closures behind it._ `enterWorld` measured the new run against the perk
+   shelf of the world being LEFT; it reads the entered world's now, which also
+   corrects an ordinary world switch. And the arrival chose its lesson from the
+   ledger before the restore; it is handed the restored one.
+4. _Left alone._ If the backup changes the language, one line said on the
+   arrival itself can still be in the old one. A page opened on a `?daily=` or
+   `?seed=` link still opens that link's board when it is reloaded.
+5. _Proof._ `useDevice.test.ts` RESTORE, and `e2e/restore.spec.ts` on Chromium
+   from a world, a daily and a shared board, each checked again after a reload.
+   Both failed on the old code. Not run: WebKit, the rest of the e2e suite, and
+   a phone.

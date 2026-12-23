@@ -65,6 +65,11 @@ Every door goes through `enterRun` (`shell/beginning.ts`) and states its whole
   `openDaily`, with no relics, shop or keep-this-board offer. **From a shared seed** it is
   NEW RUN's row, the world's own full tutorial, and there is no way back to the board.
 
+- **RESTORE** (2026-12-23) is `enterWorld` with one step before it: `useDevice`'s
+  `restore` settles the keeper, replaces the disk, and reads every device fact back into
+  state. The slot entered is the one the BACKUP left open, never the one that was open
+  when RESTORE was pressed, and it ends there from a daily and from a shared board too.
+
 ## A SEVENTH SESSION THAT IS NOT A DOOR — the projector (2026-09-23)
 
 The replay creates a `Session` (`shell/watching.ts`), and it is the first one

@@ -1,12 +1,23 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { TEACH_IDS } from '@meta/progress';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TUNING } from '@content/tuning';
+import { newRun } from '@engine/reduce';
+import { buildBackup, decodeBackup, encodeBackup, type Backup } from '@meta/backup';
+import { EMPTY_PROGRESS, meet, TEACH_IDS } from '@meta/progress';
 import { newWorld } from '@meta/world';
 import {
+  activeSlot,
   clearEverything,
+  readAll,
+  readFeatures,
+  readProgress,
   readRun,
   readShopLevels,
   setActiveSlot,
+  writeFeatures,
+  writeLocale,
+  writeProgress,
+  writeRenderScale,
   writeShopLevels,
   writeWorld,
 } from './storage';
@@ -123,6 +134,89 @@ describe('the shop levels', () => {
     // player will come back to.
     expect(readShopLevels(1)).toEqual({ odds: 1 });
   });
+});
+
+describe('RESTORE', () => {
+  /** A device whose purse holds 412 relics and whose open world is slot 2. */
+  const veteran = (): Backup => {
+    writeProgress({ ...EMPTY_PROGRESS, relics: 412 });
+    writeWorld(2, { ...newWorld(22), perks: ['openhand'], worn: 'openhand' });
+    writeShopLevels(2, { tiles: 3 });
+    writeLocale('en');
+    writeRenderScale(1);
+    writeFeatures({ ...readFeatures(), 'ui.sound': false });
+    setActiveSlot(2);
+    const backup = decodeBackup(encodeBackup(buildBackup(readAll(), { sha: 'x', at: 'y' })));
+    clearEverything();
+    setActiveSlot(1);
+    if (backup === null) throw new Error('the fixture is not a backup');
+    return backup;
+  };
+
+  it('is what the next change is written on top of', () => {
+    const backup = veteran();
+    const { result } = renderHook(() => useDevice({}));
+    expect(result.current.progress.relics).toBe(0);
+
+    act(() => void result.current.restore(backup));
+    // Any ordinary change: a lesson told is the one every run makes.
+    act(() => result.current.setProgress((was) => meet(was, 'ripe')));
+
+    expect(result.current.progress.relics, 'the old purse is still in state').toBe(412);
+    expect(readProgress().relics, 'the old purse was saved over the backup').toBe(412);
+    expect(readProgress().met).toContain('ripe');
+    expect(activeSlot(), 'the old slot was saved over the backup').toBe(2);
+    expect(result.current.slot).toBe(2);
+  });
+
+  it('brings every fact the hook holds, not only the purse', () => {
+    const backup = veteran();
+    writeLocale('fr-CA');
+    writeRenderScale(2);
+    const { result } = renderHook(() => useDevice({}));
+
+    act(() => void result.current.restore(backup));
+    expect(result.current.locale).toBe('en');
+    expect(result.current.renderScale).toBe(1);
+    expect(result.current.features['ui.sound']).toBe(false);
+    expect(result.current.progress.bought).toEqual({ tiles: 3 });
+    expect(result.current.progress.found).toEqual(['openhand']);
+
+    // One switch flipped writes the WHOLE set, so a stale one undoes the rest.
+    act(() => result.current.setFeature('ui.haptics', false));
+    expect(readFeatures()['ui.sound'], 'a stale flag set was written back').toBe(false);
+  });
+
+  it('writes nothing of its own: the disk is the backup, exactly', () => {
+    const backup = veteran();
+    const { result } = renderHook(() => useDevice({}));
+    act(() => void result.current.restore(backup));
+    expect(readAll()).toEqual(backup.keys);
+  });
+
+  it.each([null, '2026-09-02'])(
+    'lets no write owed by the run before it land after it (daily: %s)',
+    (daily) => {
+      vi.useFakeTimers();
+      try {
+        const backup = veteran();
+        const { result } = renderHook(() => useDevice({}));
+        act(() => result.current.setDaily(daily));
+        const before = result.current.keeper;
+        before.saveRun(newRun(7, TUNING));
+        before.saveWorld(newWorld(7));
+
+        act(() => void result.current.restore(backup));
+        vi.advanceTimersByTime(5000);
+
+        expect(before.alive()).toBe(false);
+        expect(result.current.daily, 'still standing in the daily').toBeNull();
+        expect(readAll(), 'the old run landed on the restored device').toEqual(backup.keys);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 });
 
 describe('where a run is written', () => {

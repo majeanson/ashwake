@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isLocale, pickLocale, type Locale } from '@content/locale';
+import type { Backup } from '@meta/backup';
 import { parseOverrides, withOverrides, type FeatureId, type FeatureSet } from '@meta/features';
 import { meet, TEACH_IDS, withWorldPerks, type Progress } from '@meta/progress';
 import { inheritShopLevels } from '@meta/shopLevels';
@@ -19,6 +20,7 @@ import {
   writeLocale,
   readShopLevels,
   readWorld,
+  writeAll,
   writeProgress,
   writeRenderScale,
   writeShopLevels,
@@ -35,6 +37,10 @@ import {
  * a run. It is one hook because these all share a rule: **read once at boot,
  * write on every change**, and never re-read, because the only writer is this
  * tab and a re-read is how a stale value overwrites a fresh one.
+ *
+ * RESTORE is the one exception, and it is the same reason turned round: it
+ * replaces the disk under the state, so there the stale copy is the one in
+ * memory. `restore` is the only thing that re-reads.
  *
  * The keeper is here too, and its lifetime is the point. Switching slots drops
  * the old keeper before the new one exists, so there is no moment when two
@@ -60,9 +66,72 @@ type Device = {
   readonly daily: string | null;
   /** A date steps into that daily; `null` steps back out to `slot`. */
   readonly setDaily: (date: string | null) => void;
+  /**
+   * Replace this device with a backup, and stand in the world it left open.
+   * Hands back the restored ledger, for a caller whose own copy is a render
+   * behind.
+   */
+  readonly restore: (backup: Backup) => Progress;
   /** Writes on the current session's behalf, and refuses once it is over. */
   readonly keeper: Keeper;
 };
+
+/*
+ * THE READERS, one per fact, shared by the mount and by `restore` (2026-12-23).
+ *
+ * None of them writes. They were the bodies of the `useState` initialisers
+ * below; a second copy for RESTORE would be a second rule for what a device
+ * remembers.
+ */
+
+function deviceLocale(): Locale {
+  const kept = readLocale();
+  // A device that has been asked answers for itself; one that has not lets
+  // the phone answer, with French as the fallback for a device that speaks
+  // neither (D4). `pickLocale` is the core's and is pure, which is why the
+  // shell samples and never decides.
+  if (kept !== null && isLocale(kept)) return kept;
+  return pickLocale(navigator.languages);
+}
+
+const deviceTheme = (asked: ThemeId | undefined): ThemeId => asked ?? readTheme() ?? AUTO_THEME_ID;
+
+function deviceRenderScale(): number {
+  const kept = readRenderScale();
+  return kept === null ? DEFAULT_RENDER_SCALE : clampRenderScale(kept);
+}
+
+/** The stored flags with `?ff=` on top — see `features` in the hook. */
+function deviceFeatures(): FeatureSet {
+  const asked = parseOverrides(location.search);
+  const stored = readFeatures();
+  return Object.keys(asked).length === 0 ? stored : withOverrides(stored, asked);
+}
+
+/** The ledger, wearing the open world's build and shelf — see `progress` in
+ *  the hook. */
+function deviceProgress(taught: boolean): Progress {
+  const base = inheritShopLevels(readProgress(), readShopLevels(activeSlot()));
+  /*
+   * `?taught=1` fills the TEACHING LEDGER, and nothing else (2026-08-30).
+   *
+   * It used to hand `useDevice` a whole replacement `Progress` built on
+   * `EMPTY_PROGRESS`, which was harmless while the only other history was
+   * `?end=1` and fatal the moment a DEVICE history existed: `?runs=300`
+   * seeds a world with a purse, a build and a shelf, and the taught
+   * override then threw all three away on the way in. The audit's
+   * three-hundred-run shop photographed `0` relics — which is precisely the
+   * picture this whole axis was built to make impossible, produced by the
+   * axis itself.
+   *
+   * A flag rather than an object, so the override can only ever say the one
+   * thing it means.
+   */
+  const met = taught ? TEACH_IDS.reduce<Progress>((p, id) => meet(p, id), base) : base;
+  const world = readWorld(activeSlot());
+  // And the world's own shelf on top, for the override paths as well.
+  return world === null ? met : withWorldPerks(met, world.perks, world.worn);
+}
 
 export function useDevice(opts: {
   /** `?taught=1`: a device that has met every lesson. It fills the teaching
@@ -81,24 +150,11 @@ export function useDevice(opts: {
    */
   readonly daily?: string | undefined;
 }): Device {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    const kept = readLocale();
-    // A device that has been asked answers for itself; one that has not lets
-    // the phone answer, with French as the fallback for a device that speaks
-    // neither (D4). `pickLocale` is the core's and is pure, which is why the
-    // shell samples and never decides.
-    if (kept !== null && isLocale(kept)) return kept;
-    return pickLocale(navigator.languages);
-  });
-
-  const [theme, setThemeState] = useState<ThemeId>(
-    () => opts.theme ?? readTheme() ?? AUTO_THEME_ID,
-  );
-
-  const [renderScale, setRenderScaleState] = useState<number>(() => {
-    const kept = readRenderScale();
-    return kept === null ? DEFAULT_RENDER_SCALE : clampRenderScale(kept);
-  });
+  const taught = opts.taught === true;
+  const askedTheme = opts.theme;
+  const [locale, setLocaleState] = useState<Locale>(deviceLocale);
+  const [theme, setThemeState] = useState<ThemeId>(() => deviceTheme(askedTheme));
+  const [renderScale, setRenderScaleState] = useState<number>(deviceRenderScale);
   // The ANTIALIASING row's key, dropped once for the devices that set it
   // between 2026-09-11 and 2026-09-16 (`NEXT.md` §1a). The hook mounts once,
   // and this is where every other device key is first touched.
@@ -122,11 +178,8 @@ export function useDevice(opts: {
    * it comes back off, which is why the parser has always taken a minus.
    */
   const [features, setFeatures] = useState<FeatureSet>(() => {
-    const asked = parseOverrides(location.search);
-    const stored = readFeatures();
-    if (Object.keys(asked).length === 0) return stored;
-    const next = withOverrides(stored, asked);
-    writeFeatures(next);
+    const next = deviceFeatures();
+    if (Object.keys(parseOverrides(location.search)).length > 0) writeFeatures(next);
     return next;
   });
   /**
@@ -151,29 +204,7 @@ export function useDevice(opts: {
    * exactly this read; it had one caller, inside the economy, working from a
    * field nothing wrote.
    */
-  const [progress, setProgressState] = useState<Progress>(() => {
-    const base = inheritShopLevels(readProgress(), readShopLevels(activeSlot()));
-    /*
-     * `?taught=1` fills the TEACHING LEDGER, and nothing else (2026-08-30).
-     *
-     * It used to hand `useDevice` a whole replacement `Progress` built on
-     * `EMPTY_PROGRESS`, which was harmless while the only other history was
-     * `?end=1` and fatal the moment a DEVICE history existed: `?runs=300`
-     * seeds a world with a purse, a build and a shelf, and the taught
-     * override then threw all three away on the way in. The audit's
-     * three-hundred-run shop photographed `0` relics — which is precisely the
-     * picture this whole axis was built to make impossible, produced by the
-     * axis itself.
-     *
-     * A flag rather than an object, so the override can only ever say the one
-     * thing it means.
-     */
-    const met =
-      opts.taught === true ? TEACH_IDS.reduce<Progress>((p, id) => meet(p, id), base) : base;
-    const world = readWorld(activeSlot());
-    // And the world's own shelf on top, for the override paths as well.
-    return world === null ? met : withWorldPerks(met, world.perks, world.worn);
-  });
+  const [progress, setProgressState] = useState<Progress>(() => deviceProgress(taught));
   const [slot, setSlotState] = useState<Slot>(activeSlot);
   /**
    * Where the player is: one of the three worlds, or a dated daily.
@@ -296,6 +327,42 @@ export function useDevice(opts: {
     [move],
   );
 
+  /**
+   * Every device fact this hook holds, read again. It writes nothing: here it
+   * is the disk that is right and the state that is old.
+   */
+  const reread = useCallback((): Progress => {
+    const ledger = deviceProgress(taught);
+    setLocaleState(deviceLocale());
+    setThemeState(deviceTheme(askedTheme));
+    setRenderScaleState(deviceRenderScale());
+    setFeatures(deviceFeatures());
+    setProgressState(ledger);
+    setSlotState(activeSlot());
+    return ledger;
+  }, [taught, askedTheme]);
+
+  /**
+   * RESTORE (2026-12-23), which used to replace the disk and leave this hook
+   * holding the device from before it: the next lesson told wrote the old purse
+   * over the restored one, and the old slot over the restored slot.
+   *
+   * The order is the fix. The keeper pays what it owes FIRST, so the backup is
+   * what clears it (`keeper.ts`, rule 1). Then the disk, then the state from
+   * the disk, then a keeper for the world the backup left open. Nothing may
+   * await in between.
+   */
+  const restore = useCallback(
+    (backup: Backup): Progress => {
+      latest.current.keeper.flush();
+      writeAll(backup);
+      const ledger = reread();
+      move(activeSlot());
+      return ledger;
+    },
+    [reread, move],
+  );
+
   // A phone can be closed between two taps and never come back, so whatever is
   // pending is written the moment the page is hidden. `visibilitychange` fires
   // where `beforeunload` does not on iOS, which is the platform that matters.
@@ -375,6 +442,7 @@ export function useDevice(opts: {
       setSlot,
       daily: isDaily(held.place) ? held.place.daily : null,
       setDaily,
+      restore,
       keeper: held.keeper,
     }),
     [
@@ -392,6 +460,7 @@ export function useDevice(opts: {
       setSlot,
       held,
       setDaily,
+      restore,
     ],
   );
 }

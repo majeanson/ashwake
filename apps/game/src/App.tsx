@@ -421,6 +421,7 @@ function Game() {
     setSlot,
     daily,
     setDaily,
+    restore,
     keeper,
   } = useDevice(overrides());
 
@@ -1401,7 +1402,15 @@ function Game() {
     [session, putTourDown],
   );
 
+  /**
+   * The ledger a backup just brought, a beat before React has it. The arrival
+   * judges which lesson is due, and the old ledger would teach a veteran's
+   * phone as if it were new (2026-12-23). Set by RESTORE, spent by `beginRun`.
+   */
+  const restoredLedger = useRef<Progress | null>(null);
   const beginRun = useCallback(() => {
+    const ledger = restoredLedger.current ?? progress;
+    restoredLedger.current = null;
     setStarted(true);
     /*
      * THE FRONT DOOR'S BEGIN IS AN OPENING TOO — and it was the one that was
@@ -1439,7 +1448,7 @@ function Game() {
      * outranks it; the lesson stays armed for the next quiet beat, which on
      * the one board where both are true is the story card's dismissal.
      */
-    speakLesson(progress, at);
+    speakLesson(ledger, at);
   }, [session, s, say, progress, speakLesson, frameTheRun]);
   const board = useRef<BoardHandle>(null);
 
@@ -3387,7 +3396,9 @@ function Game() {
         memory: memoryFor(next, seed),
         economy: economyAt(next, seed),
         wakeAt: null,
-        from: startsFrom(next, progress.found),
+        // The shelf of the world being ENTERED, off the disk like its reach:
+        // `progress.found` is still the last world's here (2026-12-23).
+        from: startsFrom(next, readWorld(next)?.perks ?? []),
         // On the world's own seed (`worldSeedFor(next)` above), so this is
         // never a detour — and this is the door a kept board and the front
         // door's SETTLE both come through, which is where a shared link's flag
@@ -3398,7 +3409,7 @@ function Game() {
         fromMenus: true,
       });
     },
-    [wiring, setSlot, progress.found, startsFrom],
+    [wiring, setSlot, startsFrom],
   );
 
   /*
@@ -4760,8 +4771,11 @@ function Game() {
             leaveMenus();
             setStarted(false);
           }}
-          onRestored={() => {
-            enterWorld(slot);
+          onRestore={(backup) => {
+            restoredLedger.current = restore(backup);
+            // The slot off the disk, for `setDaily`'s reason: this closure's
+            // is the one from before the restore.
+            enterWorld(activeSlot());
           }}
         />
       )}

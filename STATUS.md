@@ -61,6 +61,11 @@ accessibility tree while empty**, at no height, where they were
 `display: none`; nothing visible moved (`LOG.md` Session 157). Not yet heard on
 a real screen reader.
 
+Small since: **2026-12-23 — a restored backup is what the running app uses**:
+the purse, the lessons, the settings and the open world are read back from it,
+and nothing held from before is written over it (`LOG.md` Session 158). Not yet
+done on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

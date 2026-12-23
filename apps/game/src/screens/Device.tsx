@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { buildBackup, decodeBackup, describeBackup, encodeBackup } from '@meta/backup';
+import { buildBackup, decodeBackup, describeBackup, encodeBackup, type Backup } from '@meta/backup';
 import type { Strings } from '@text/Strings';
 import { Confirming } from '../ui/Confirming';
 import { Panel, PanelMenu } from '../ui/Panel';
 import { handOff } from '../shell/share';
-import { isEphemeral, readAll, writeAll } from '../shell/storage';
+import { isEphemeral, readAll } from '../shell/storage';
 
 /**
  * THIS DEVICE — a room, not a footer (2026-08-31).
@@ -41,10 +41,12 @@ type DeviceProps = {
   /** Everything gone. The caller reloads, because a shell that survives its
    *  own erasure is a shell holding state that no longer exists. */
   readonly onReset: () => void;
-  readonly onRestored: () => void;
+  /** Replace this device with the backup. All of it is the caller's, because
+   *  the shell holds copies of what is about to be replaced. */
+  readonly onRestore: (backup: Backup) => void;
 };
 
-export function Device({ s, onBack, onReset, onRestored }: DeviceProps) {
+export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
   const [pasted, setPasted] = useState('');
   const [note, setNote] = useState<string | null>(null);
   const parsed = useMemo(() => decodeBackup(pasted.trim() === '' ? null : pasted), [pasted]);
@@ -114,8 +116,7 @@ export function Device({ s, onBack, onReset, onRestored }: DeviceProps) {
                 // Replace, never merge (Ashwake 1's ruling): a merged backup is
                 // two histories interleaved, and nobody can say what that device
                 // now is.
-                writeAll(parsed);
-                onRestored();
+                onRestore(parsed);
               }}
             />
             <Confirming label={s.ui.resetAll} armed={s.ui.resetAllArmed} onConfirm={onReset} />
