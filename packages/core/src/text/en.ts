@@ -1,5 +1,5 @@
 import { PERK_DIALS, UPGRADE_STEPS } from '@content/goals';
-import { fmt1, fmtPct, ordinal, plural } from './format';
+import { fmt1, fmtPct, ordinal, plural, unsplit } from './format';
 import type { Strings } from './Strings';
 
 /**
@@ -982,6 +982,8 @@ Nothing new inside. A find grants only what you do not already carry, and only o
     atlasUnlocked: 'UNLOCKED',
     survey: 'THE SURVEY',
     thisWorld: 'THIS WORLD',
+    worldTally: (runs, best, reach) =>
+      unsplit(`${runs} ${plural(runs, 'run', 'runs')}`, `best ${best}`, `reach ${reach}`),
     emptyWorld: 'begin new',
     /** The world this run is being played on — see `screens/Worlds`. */
     hereNow: 'you are here',

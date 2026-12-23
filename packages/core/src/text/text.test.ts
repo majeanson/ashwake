@@ -411,6 +411,38 @@ describe('the formats', () => {
   });
 });
 
+describe('a world’s three numbers', () => {
+  /** As it reads: the no-break spaces are the last test's subject. */
+  const read =
+    (s: Strings) =>
+    (...facts: Parameters<Strings['ui']['worldTally']>): string =>
+      s.ui.worldTally(...facts).replaceAll(NBSP, ' ');
+
+  // Zero is where the languages part: singular in French, plural in English.
+  it('are named at 0, 1 and many runs in French', () => {
+    const worldTally = read(STRINGS_FR);
+    expect(worldTally(0, 0, 0)).toBe('0 partie · record 0 · portée 0');
+    expect(worldTally(1, 455, 6)).toBe('1 partie · record 455 · portée 6');
+    expect(worldTally(300, 16900, 31)).toBe(`300 parties · record 16${NNBSP}900 · portée 31`);
+  });
+
+  it('are named at 0, 1 and many runs in English', () => {
+    const worldTally = read(STRINGS_EN);
+    expect(worldTally(0, 0, 0)).toBe('0 runs · best 0 · reach 0');
+    expect(worldTally(1, 455, 6)).toBe('1 run · best 455 · reach 6');
+    expect(worldTally(300, 16900, 31)).toBe('300 runs · best 16900 · reach 31');
+  });
+
+  it('can only break after a separator', () => {
+    for (const s of CATALOGUES) {
+      const lines = s.ui.worldTally(300, 16900, 31).split(' ');
+      expect(lines).toHaveLength(3);
+      expect(lines.map((line) => line.endsWith('·'))).toEqual([true, true, false]);
+      for (const line of lines) expect(line).toMatch(/^[^·]*\d/);
+    }
+  });
+});
+
 describe('which language a device opens in', () => {
   it('follows the device, any French to Québec French, any English to English', () => {
     expect(pickLocale(['fr-FR', 'en-US'])).toBe('fr-CA');

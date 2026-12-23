@@ -1,5 +1,5 @@
 import { PERK_DIALS, UPGRADE_STEPS } from '@content/goals';
-import { fmt1, fmtInt, fmtPct, NNBSP, ordinal } from './format';
+import { fmt1, fmtInt, fmtPct, NNBSP, ordinal, unsplit } from './format';
 import type { Strings } from './Strings';
 
 /**
@@ -1015,6 +1015,12 @@ Rien de neuf dedans. Une trouvaille ne donne que ce que tu ne portes pas déjà,
     atlasUnlocked: 'DÉBLOQUÉ',
     survey: 'L’ARPENTAGE',
     thisWorld: 'CE MONDE',
+    worldTally: (runs, best, reach) =>
+      unsplit(
+        `${nb(runs)} partie${pl(runs, '', 's')}`,
+        `record ${nb(best)}`,
+        `portée ${nb(reach)}`,
+      ),
     emptyWorld: 'nouvelle partie',
     hereNow: 'tu es ici',
     which: {

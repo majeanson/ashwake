@@ -113,13 +113,14 @@ export function Worlds({ s, active, here, worlds, onBack, onOpen, onAbandon, cam
                 list row's sake, and is not an icon — so the arrow was a symbol
                 invented in one place, which is what D10 rules against.
 
-                `s.ui.stats.map` is the same word the stat row prints over the
+                `s.ui.worldTally` uses the word the stat row prints over the
                 board, so a world's reach in the list and a run's reach on the
-                board are one term rather than two.
+                board are one term rather than two. It names the runs and the
+                best as well since 2026-12-23.
               */}
               {world === null
                 ? s.ui.emptyWorld
-                : `${world.runs} · ${world.bestPoints} · ${s.ui.stats.map} ${world.farthestReach}`}
+                : s.ui.worldTally(world.runs, world.bestPoints, world.farthestReach)}
               {/*
                 And SAID, not only coloured. An accent border is the house's
                 mark for "this is the selected one" (`.directions`), and it is

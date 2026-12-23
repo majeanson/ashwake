@@ -12139,3 +12139,26 @@ version? Unattended (DevHub). **Answer:** yes, in two places.
    a single wrong version; both fail with the message that says why.
 4. _Not confirmed._ Whether Dependabot closes #24 by itself: that needs the rule
    on `main`. No dependency version and no budget number moved.
+
+### Session 160 — a world's three numbers have names (2026-12-23)
+
+**Question:** can one sentence name them on every screen that lists the worlds?
+Unattended (DevHub). **Answer:** yes, `ui.worldTally`.
+
+1. _The gap._ The hall of fame's TOTALS tab printed `300 · 16900 · 48`. WORLDS
+   and the end screen's slot picker named only the reach. Three templates, in
+   three files.
+2. _The words, for Marc to read._ « 41 parties · record 1334 · portée 12 » and
+   "41 runs · best 1334 · reach 12"; at one, « 1 partie » and "1 run"; at zero,
+   « 0 partie » and "0 runs". `record` is the end screen's word (NOUVEAU
+   RECORD), not the atlas's MEILLEUR. A four-digit score stays closed, as
+   `fmtInt` writes every other one.
+3. _The fit, at 375x667 in French with `?runs=300`._ TOTALS holds one line.
+   WORLDS beside TU ES ICI and the slot picker take two, and the first draft
+   broke between `record` and `16 900`. No shorter word gets the marked row onto
+   one line, so the sentence carries no-break spaces (`unsplit`, `format.ts`):
+   it can break only after a separator. A `·` can still end a line, never open
+   one.
+4. _Proof._ `text.test.ts`, `fame.test.tsx`, and a test in `e2e/menus.spec.ts`
+   that measures every row on the three screens. Not run: WebKit, the rest of
+   the e2e suite, and a phone.

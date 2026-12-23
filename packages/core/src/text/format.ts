@@ -17,6 +17,9 @@ import type { Locale } from '@content/locale';
  *  never has to spell `U+202F` itself. */
 export const NNBSP = String.fromCharCode(0x202f);
 
+/** The ordinary no-break space: a full space that a line may not break at. */
+const NBSP = String.fromCharCode(0xa0);
+
 /** An integer. French groups thousands from five digits up (`12 345`), the
  *  way the OQLF writes them; four-digit numbers stay closed (`1204`). */
 export function fmtInt(n: number, locale: Locale): string {
@@ -71,6 +74,15 @@ export function ordinal(n: number, locale: Locale): string {
   const ones = n % 10;
   return `${n}${ones === 1 ? 'st' : ones === 2 ? 'nd' : ones === 3 ? 'rd' : 'th'}`;
 }
+
+/**
+ * The parts of a label on one line, ` · ` between them, for a row narrow enough
+ * to wrap. It can break only AFTER a separator: a line never opens on a lone
+ * `·`, and a word is never cut from its number (`record` / `16 900`, which is
+ * what a 375 px phone drew on 2026-12-23).
+ */
+export const unsplit = (...parts: readonly string[]): string =>
+  parts.map((part) => part.replaceAll(' ', NBSP)).join(`${NBSP}· `);
 
 /** English's one plural rule, kept as a helper so the catalogue reads as
  *  prose. French's is different (0 and 1 are singular) and lives in its own

@@ -775,7 +775,7 @@ export function EndScreen({
                     ? s.ui.newWorldArmed(slot)
                     : `${s.ui.worldN(slot)} · ${
                         world !== null && played
-                          ? `${world.runs} · ${world.bestPoints} · ${s.ui.stats.map} ${world.farthestReach}`
+                          ? s.ui.worldTally(world.runs, world.bestPoints, world.farthestReach)
                           : s.ui.emptyWorld
                       }`}
                 </button>

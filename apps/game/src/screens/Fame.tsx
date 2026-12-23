@@ -202,7 +202,7 @@ export function Fame({
                     <b>
                       {world === null
                         ? s.ui.emptyWorld
-                        : `${world.runs} · ${world.bestPoints} · ${world.farthestReach}`}
+                        : s.ui.worldTally(world.runs, world.bestPoints, world.farthestReach)}
                     </b>
                   </li>
                 );

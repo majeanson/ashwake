@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { begin, openMore, watchErrors } from './helpers';
+import { begin, openMore, pastTheFilm, watchErrors } from './helpers';
 
 /**
  * Everything that is not the run (Stage 4, 2026-08-29).
@@ -964,6 +964,87 @@ test('the hall of fame shows what this world has become', async ({ page }) => {
   await expect(atlas).toContainText('%');
 
   expect(errors).toEqual([]);
+});
+
+/**
+ * A world's three numbers, named, on the smallest phone in the longer language
+ * (2026-12-23). Three screens print the sentence and the widest one carries
+ * the "you are here" mark beside it, so each row is measured: no line opens on
+ * a separator or parts a word from its number, nothing leaves its row, and
+ * nothing runs under the mark.
+ */
+test.describe('the three worlds, in French at 375x667', () => {
+  test.use({ viewport: { width: 375, height: 667 }, locale: 'fr-CA' });
+
+  /** The faults in each row matching `selector`, plus its printed lines. */
+  const rowsOf = (page: Page, selector: string) =>
+    page.locator(selector).evaluateAll((rows) =>
+      rows.map((row) => {
+        const box = row.getBoundingClientRect();
+        const mark = row.querySelector('.world-here');
+        const lines = new Map<number, string>();
+        const faults: string[] = [];
+        const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+        const markBox = mark?.getBoundingClientRect();
+        for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+          const inMark = mark?.contains(node) === true;
+          const text = node.textContent ?? '';
+          for (let i = 0; i < text.length; i++) {
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const at = range.getBoundingClientRect();
+            if (at.width === 0) continue;
+            if (at.left < box.left || at.right > box.right + 0.5) faults.push(`out: ${text[i]}`);
+            if (at.top < box.top - 0.5 || at.bottom > box.bottom + 0.5)
+              faults.push(`over: ${text[i]}`);
+            if (inMark) continue;
+            if (markBox !== undefined && at.right > markBox.left) faults.push(`mark: ${text[i]}`);
+            // The name and the tally differ in face, so lines are bucketed.
+            const line = Math.round(at.top / 8);
+            lines.set(line, (lines.get(line) ?? '') + text[i]);
+          }
+        }
+        const printed = [...lines.values()].map((line) => line.trim());
+        for (const line of printed)
+          if (/^(·|parties)|(record|portée)$/.test(line)) faults.push(`split: ${line}`);
+        return { text: row.textContent ?? '', printed, faults };
+      }),
+    );
+
+  test('are named and fit, on every screen that lists them', async ({ page }) => {
+    const errors = watchErrors(page);
+    const tally = /300\sparties\s·\srecord\s\d\d\s\d{3}\s·\sportée\s\d\d/;
+    const check = async (where: string, selector: string) => {
+      const rows = await rowsOf(page, selector);
+      expect(rows, where).toHaveLength(3);
+      expect(rows[0]!.text, where).toMatch(tally);
+      for (const row of rows)
+        expect(row.faults, `${where}: ${row.printed.join(' / ')}`).toEqual([]);
+    };
+
+    await page.goto('/?runs=300&taught=1&place=12');
+    await begin(page);
+    await openMore(page);
+    await page.locator('[data-go="worlds"]').click();
+    await expect(panel(page, 'worlds').locator('.world-here')).toHaveCount(1);
+    await check('WORLDS', '[data-panel="worlds"] [data-slot]');
+
+    await page.goto('/?runs=300&taught=1&place=12');
+    await begin(page);
+    await openMore(page);
+    await page.locator('[data-go="fame"]').click();
+    await page.locator('[data-tab="totals"]').click();
+    await check('TOTALS', '[data-panel="fame"] section:first-of-type .survey li');
+
+    await page.goto('/?daily=2026-08-26&taught=1&end=1');
+    await begin(page);
+    await pastTheFilm(page);
+    await page.locator('[data-action="import-daily"]').click();
+    await check('KEEP', '[data-hud="end"] [data-slot]');
+
+    expect(errors).toEqual([]);
+  });
 });
 
 /**

@@ -1255,6 +1255,14 @@ export type Strings = {
      * panel the panel title does that job and there is no head at all.
      */
     readonly thisWorld: string;
+    /**
+     * What a played world has to show, in one line: runs, best score, farthest
+     * reach (2026-12-23). Three screens list the worlds and each spelled this
+     * itself, two with only the reach named and one with three bare numbers.
+     * The world's own name stays outside it, because the hall of fame prints
+     * that in a column of its own.
+     */
+    readonly worldTally: (runs: number, best: number, reach: number) => string;
     /** A slot nobody has played yet. */
     readonly emptyWorld: string;
     /** Marks the world the run in progress is on. Empty on a daily, where
