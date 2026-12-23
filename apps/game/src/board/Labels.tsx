@@ -56,7 +56,8 @@ const FONT = '/fonts/cinzel.ttf';
  *
  * `troika-three-text` is `drei`'s own dependency and is pinned to the version
  * `drei` resolves, so this adds a direct edge to a module the renderer chunk
- * already contains and not a second copy of it: `pnpm budget` is the check.
+ * already contains and not a second copy of it: `shell/troikaPin.test.ts` is
+ * the check, and `pnpm budget` weighs what a second copy would cost.
  * DIGITS only, because digits are the whole of what a label prints — a mark is
  * a Phosphor texture (`marks.ts`), never a glyph. And it stays a hint rather
  * than a guarantee: `drei`'s `<Text>` will still `suspend()` on its own

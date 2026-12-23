@@ -16,6 +16,12 @@ updates:
         update-types:
           - minor
           - patch
+    # Held on purpose: drei draws the labels with its own troika, and the app
+    # pins the version drei resolves so the bundle carries one copy. A second
+    # one breaks the renderer's budget. Lift this when `@react-three/drei` itself
+    # moves to a newer troika; `troikaPin.test.ts` fails if the two disagree.
+    ignore:
+      - dependency-name: troika-three-text
     commit-message:
       prefix: 'chore(deps)'
     labels:

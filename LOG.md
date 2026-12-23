@@ -12123,3 +12123,19 @@ Unattended (DevHub). **Answer:** it was not; it is now.
    from a world, a daily and a shared board, each checked again after a reload.
    Both failed on the old code. Not run: WebKit, the rest of the e2e suite, and
    a phone.
+
+### Session 159 — the hold on troika is a rule, not a memory (2026-12-23)
+
+**Question:** can the repository itself hold `troika-three-text` at drei's
+version? Unattended (DevHub). **Answer:** yes, in two places.
+
+1. _Dependabot._ `.github/dependabot.yml` ignores `troika-three-text`. PRs #21
+   and #23 left it out by hand, and #24 is that bump alone. Lift the entry when
+   `@react-three/drei` moves to a newer troika.
+2. _The test._ `apps/game/src/shell/troikaPin.test.ts` fails unless the lockfile
+   holds one version and it is the one `apps/game/package.json` pins. It names
+   no real version, so a drei upgrade that moves both passes.
+3. _Seen red._ The test feeds itself a lockfile with two versions, and one with
+   a single wrong version; both fail with the message that says why.
+4. _Not confirmed._ Whether Dependabot closes #24 by itself: that needs the rule
+   on `main`. No dependency version and no budget number moved.
