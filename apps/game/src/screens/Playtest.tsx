@@ -109,7 +109,7 @@ export function Playtest({ sheet, today, onNote, onUnnote, onBack }: PlaytestPro
   return (
     <Panel
       id="playtest"
-      title="SESSION C — THE STRANGER"
+      title="SESSION C: THE STRANGER"
       back="Close the console"
       closeAll="Close everything"
       onBack={onBack}
@@ -135,8 +135,8 @@ export function Playtest({ sheet, today, onNote, onUnnote, onBack }: PlaytestPro
           })}
         </ul>
         <p className="note">
-          These four record themselves. Nothing here needs a verdict at the time — a confusing
-          moment is a FINDING, not a failure.
+          These four record themselves. Nothing here needs a verdict at the time: a confusing moment
+          is a FINDING, not a failure.
         </p>
       </section>
 
@@ -211,11 +211,11 @@ export function Playtest({ sheet, today, onNote, onUnnote, onBack }: PlaytestPro
           {copied === 'copied'
             ? 'COPIED'
             : copied === 'failed'
-              ? 'COPY FAILED — TRY AGAIN'
+              ? 'COPY FAILED: TRY AGAIN'
               : 'COPY SHEET'}
         </button>
         <p className="note">
-          Nothing here is saved to this device. Copy whenever — a half-finished sheet copies fine,
+          Nothing here is saved to this device. Copy whenever: a half-finished sheet copies fine,
           and the clipboard is the only place this survives.
         </p>
         <pre className="playtest-preview" aria-label="The sheet as it will be copied">

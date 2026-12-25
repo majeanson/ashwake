@@ -176,7 +176,7 @@ export function sheetText(sheet: Sheet, today: string): string {
     return at === undefined ? 'no ' : `yes  at ${elapsed(at)}`;
   };
   const lines: string[] = [
-    'ASHWAKE 2 — SESSION C, THE STRANGER TEST',
+    'ASHWAKE 2: SESSION C, THE STRANGER TEST',
     '',
     `DATE / DEVICE            ${today} · ${sheet.device}`,
     `SKIN IT OPENED IN        ${sheet.skin}`,
@@ -200,8 +200,8 @@ export function sheetText(sheet: Sheet, today: string): string {
   lines.push(
     '',
     sheet.marks.again === undefined
-      ? 'THEY DID NOT START ANOTHER — the reason they stopped is the most valuable'
-      : 'THEY STARTED ANOTHER — D1 ruling 3 is answered.',
+      ? 'THEY DID NOT START ANOTHER: the reason they stopped is the most valuable'
+      : 'THEY STARTED ANOTHER: D1 ruling 3 is answered.',
     sheet.marks.again === undefined
       ? 'sentence this project has collected. It names the next milestone.'
       : '',

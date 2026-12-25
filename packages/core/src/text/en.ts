@@ -437,7 +437,7 @@ export const STRINGS_EN: Strings = {
       spent: (placements, unripe) =>
         `The expedition is over: ${placements} placements spent. ` +
         (unripe > 0
-          ? `${unripe} tile${plural(unripe, '', 's')} left standing, never popped.`
+          ? `${unripe} tile${plural(unripe, '', 's')} left standing that never popped.`
           : `Everything you built was popped.`),
     },
     rarity: {
