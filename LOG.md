@@ -12162,3 +12162,28 @@ Unattended (DevHub). **Answer:** yes, `ui.worldTally`.
 4. _Proof._ `text.test.ts`, `fame.test.tsx`, and a test in `e2e/menus.spec.ts`
    that measures every row on the three screens. Not run: WebKit, the rest of
    the e2e suite, and a phone.
+
+### Session 161 — the saved shell is its own build's (2026-12-25)
+
+**Question:** can the worker's cache hold a page from a build it is not named
+after? Unattended (DevHub). **Answer:** it could; it cannot through a
+navigation any more.
+
+1. _The fault._ Every OK navigation was stored under the worker's own VERSION.
+   Just after a deploy the old worker still controls the page and the network
+   returns the new build's HTML, so the old cache could name scripts it does
+   not hold: offline then, a page that cannot start. It was half hidden by a
+   second fault, a `clone()` taken after an async step, which throws once the
+   page has begun reading and was swallowed.
+2. _The change._ The write is gone rather than repaired. Install precaches this
+   build's page and scripts all-or-nothing, and the build throws if VERSION is
+   not stamped, so a refresh within one build stored nothing new. Network
+   first, the 2.5 s timer, the `/version.json` check and the fallback did not
+   move.
+3. _The other branch._ Storing a fetched file was a floating promise. It is in
+   `event.waitUntil` now, and a write that fails on a full device is swallowed.
+4. _Proof._ `shell/serviceWorker.test.ts` runs the real `sw.js` on fakes and
+   stages the deploy Playwright cannot. It also puts an early-clone write back
+   and checks that the saved shell does change, so the first test is known to
+   bite. `e2e/offline.spec.ts` and the boot test pass on Chromium. Not run:
+   WebKit, the rest of the e2e suite, `pnpm bake`, and a phone.

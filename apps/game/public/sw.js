@@ -12,10 +12,11 @@
  *                first one's clothes — without the timer they stared at a
  *                blank tab for the browser's own 30s+ while a complete game
  *                sat in the cache. A network response that beats the timer
- *                still wins, and still refreshes the cache even when it
- *                loses. Stale HTML is the one thing that would make
+ *                still wins. Stale HTML is the one thing that would make
  *                `verify-deploy` a liar, and the timer never serves stale to
- *                anyone the network could actually reach in time.
+ *                anyone the network could actually reach in time. The page
+ *                is NEVER written back: the saved shell is the one install
+ *                put there (see the navigation branch below).
  *   EVERYTHING   cache first, then network, then store. Vite fingerprints its
  *   ELSE         assets, so a cached hash is immutable and a new build simply
  *                asks for different names.
@@ -132,8 +133,6 @@ self.addEventListener('activate', (event) => {
  * `ignoreSearch` on the navigation for the same reason: `/?seed=7` and
  * `/?daily=1` are shared links to the same document, and matching by full URL
  * meant every one of them fell through to the `/index.html` fallback below.
- * (It also means the query-bearing copies this handler puts in are never read
- * back as distinct — harmless, and the cache is emptied every build.)
  */
 const CACHED = { ignoreVary: true };
 const CACHED_ANY_QUERY = { ignoreVary: true, ignoreSearch: true };
@@ -153,6 +152,23 @@ self.addEventListener('fetch', (event) => {
     // How long the network gets before the cached shell answers instead.
     const NAV_TIMEOUT_MS = 2500;
     const network = fetch(request);
+    // Handled here, whoever wins the race below: a network that fails after
+    // the timer has answered must not be an unhandled rejection.
+    const answered = network.catch(() => null);
+
+    /*
+     * AND THE ANSWER IS NOT STORED (2026-12-25).
+     *
+     * It used to be, under this worker's VERSION. But just after a deploy the
+     * OLD worker still controls the page while the network returns the NEW
+     * build's HTML, so the write could put a page naming the new scripts into
+     * the cache that holds the old ones. Lose the network before the new
+     * worker has installed, and the fallback is a page that cannot start.
+     *
+     * Nothing needed the write. Install precaches this build's page and its
+     * scripts all-or-nothing, and every build is a new VERSION, so within one
+     * build a refresh could only store the same page again.
+     */
 
     /*
      * IS THE SHELL WE WOULD FALL BACK TO STILL THE ONE THIS SITE SERVES?
@@ -195,25 +211,10 @@ self.addEventListener('fetch', (event) => {
       new Promise((resolve) => setTimeout(() => resolve(false), NAV_TIMEOUT_MS)),
     ]);
 
-    // The cache refresh rides on waitUntil, not on the response: when the
-    // timer wins, the page has already been answered from cache, and the
-    // late network response must still land in the cache for next time.
-    // Only an OK one (2026-12-09): an unknown path now answers the edge's 404
-    // page, and that must never become a cached answer to a navigation.
-    event.waitUntil(
-      network
-        .then((response) =>
-          response.ok
-            ? caches.open(VERSION).then((cache) => cache.put(request, response.clone()))
-            : undefined,
-        )
-        .catch(() => undefined),
-    );
-
     event.respondWith(
       (async () => {
         const winner = await Promise.race([
-          network.catch(() => null),
+          answered,
           new Promise((resolve) => setTimeout(() => resolve(null), NAV_TIMEOUT_MS)),
         ]);
         if (winner !== null) return winner;
@@ -258,7 +259,16 @@ self.addEventListener('fetch', (event) => {
       return fetch(request).then((response) => {
         if (response.ok && response.type === 'basic') {
           const copy = response.clone();
-          void caches.open(VERSION).then((cache) => cache.put(request, copy));
+          // Legal this late because `respondWith` is still waiting on this
+          // very promise, which keeps the event active. It keeps the worker
+          // alive until the write lands, and a write that fails (a full
+          // device) costs the copy, never the file.
+          event.waitUntil(
+            caches
+              .open(VERSION)
+              .then((cache) => cache.put(request, copy))
+              .catch(() => undefined),
+          );
         }
         return response;
       });

@@ -71,6 +71,11 @@ reach) by one catalogue sentence, `ui.worldTally`, in WORLDS, the hall of fame's
 TOTALS and the end screen's slot picker (`LOG.md` Session 160). Not yet seen on
 a phone.
 
+Small since: **2026-12-25 — the worker never stores a page it was sent**: the
+saved shell is only ever the one its own install cached, so a deploy cannot
+leave an old cache holding a new page (`LOG.md` Session 161). Not yet seen on a
+phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't
