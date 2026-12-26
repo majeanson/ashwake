@@ -1042,6 +1042,9 @@ Nothing new inside. A find grants only what you do not already carry, and only o
     takeOff: 'TAKE OFF',
     maxed: 'MAXED',
     buy: (name, price) => `Buy ${name} for ${price} relics`,
+    wearPerk: (name) => `Wear ${name}`,
+    takeOffPerk: (name) => `Take off ${name}`,
+    maxedUpgrade: (name) => `${name}, maxed`,
     /* `1 relics` until 2026-09-10, found by the plural rule in `text.test.ts`
      * rather than by anyone reading it: this is the shop's accessible name for
      * the relic balance, so the only person it was wrong for was the one

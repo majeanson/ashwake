@@ -108,7 +108,7 @@ export function Shop({ progress, theme, s, onProgress, onTerm, onBack }: ShopPro
                 // A button whose content is a price is a button CALLED `12`.
                 // The name says what the tap does and to which row; the face
                 // keeps the number, which is what the eye is comparing.
-                {...(done ? {} : { 'aria-label': s.ui.buy(words.name, price) })}
+                aria-label={done ? s.ui.maxedUpgrade(words.name) : s.ui.buy(words.name, price)}
                 disabled={done || !canAfford(progress, upgrade)}
                 onClick={() => onProgress((was) => buy(was, upgrade))}
               >
@@ -149,7 +149,10 @@ export function Shop({ progress, theme, s, onProgress, onTerm, onBack }: ShopPro
               <button
                 type="button"
                 data-wear={perk.id}
-                aria-pressed={worn}
+                // Named for its perk, or every row is the same button read
+                // aloud. No `aria-pressed`: the name already says what the tap
+                // does, and "Retirer, pressed" said two things at once.
+                aria-label={worn ? s.ui.takeOffPerk(words.name) : s.ui.wearPerk(words.name)}
                 /*
                  * One slot today (`slotsOf`), so wearing one takes the other
                  * off — the number is the core's, not this screen's opinion.

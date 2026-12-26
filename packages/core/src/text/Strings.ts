@@ -1549,6 +1549,15 @@ export type Strings = {
      * component never does (D4).
      */
     readonly buy: (name: string, price: number) => string;
+    /**
+     * The shop's other three buttons, said aloud (2026-12-26). `wear`,
+     * `takeOff` and `maxed` are the faces, and a face alone is the same name on
+     * every row. Each sentence keeps its face's words, so a player who speaks
+     * to the screen can still say what they see.
+     */
+    readonly wearPerk: (name: string) => string;
+    readonly takeOffPerk: (name: string) => string;
+    readonly maxedUpgrade: (name: string) => string;
     /** The relic balance, as a sentence rather than a bare count. */
     readonly relicsHeld: (n: number) => string;
     /** How much of the perk pool this device has found. */

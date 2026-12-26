@@ -12187,3 +12187,23 @@ navigation any more.
    and checks that the saved shell does change, so the first test is known to
    bite. `e2e/offline.spec.ts` and the boot test pass on Chromium. Not run:
    WebKit, the rest of the e2e suite, `pnpm bake`, and a phone.
+
+### Session 162 — every button in the shop names its row (2026-12-26)
+
+**Question:** read aloud without its row, does each button in the shop still say
+what it acts on? Unattended (DevHub). **Answer:** it does now; two kinds did not.
+
+1. _The gap._ Every found perk's button was called PORTER or RETIRER and nothing
+   more, and an upgrade at the top of its ladder lost the name `ui.buy` gave it
+   and became AU MAX. A worn perk also carried `aria-pressed` under a label that
+   changes: "RETIRER, pressed".
+2. _The words, for Marc to read._ « Porter ENRACINÉ », « Retirer ENRACINÉ »,
+   « BON FLAIR, au max »; "Wear ROOTBOUND", "Take off ROOTBOUND", "KEEN NOSE,
+   maxed". Each keeps the printed word, so voice control still finds it. They
+   are heard, never printed.
+3. _What did not move._ The faces, the prices, `equip` and `buy`, and the found
+   card. `aria-pressed` is gone from the perk button; no style, unit test or e2e
+   selector read it there. No catalogue snapshot moved, in either language.
+4. _Proof._ `screens/shop.test.tsx` in both languages, `text.test.ts`, and
+   `e2e/menus.spec.ts` with `e2e/a11y.spec.ts` on Chromium. Not run: WebKit, the
+   rest of the e2e suite, `pnpm bake`, and a phone.

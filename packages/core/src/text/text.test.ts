@@ -443,6 +443,35 @@ describe('a world’s three numbers', () => {
   });
 });
 
+describe('the shop’s buttons, said aloud', () => {
+  it('name the perk or the upgrade in French', () => {
+    expect(STRINGS_FR.ui.wearPerk('ENRACINÉ')).toBe('Porter ENRACINÉ');
+    expect(STRINGS_FR.ui.takeOffPerk('ENRACINÉ')).toBe('Retirer ENRACINÉ');
+    expect(STRINGS_FR.ui.maxedUpgrade('BON FLAIR')).toBe('BON FLAIR, au max');
+  });
+
+  it('name the perk or the upgrade in English', () => {
+    expect(STRINGS_EN.ui.wearPerk('ROOTBOUND')).toBe('Wear ROOTBOUND');
+    expect(STRINGS_EN.ui.takeOffPerk('ROOTBOUND')).toBe('Take off ROOTBOUND');
+    expect(STRINGS_EN.ui.maxedUpgrade('KEEN NOSE')).toBe('KEEN NOSE, maxed');
+  });
+
+  // Voice control matches what is said to the name, so the printed word has to
+  // be in it.
+  it('keep the printed word inside the name', () => {
+    for (const { locale, ui } of CATALOGUES) {
+      const pairs = [
+        [ui.wear, ui.wearPerk('X')],
+        [ui.takeOff, ui.takeOffPerk('X')],
+        [ui.maxed, ui.maxedUpgrade('X')],
+      ] as const;
+      for (const [face, name] of pairs) {
+        expect(name.toLocaleUpperCase(locale), `${locale}: ${name}`).toContain(face);
+      }
+    }
+  });
+});
+
 describe('which language a device opens in', () => {
   it('follows the device, any French to Québec French, any English to English', () => {
     expect(pickLocale(['fr-FR', 'en-US'])).toBe('fr-CA');
