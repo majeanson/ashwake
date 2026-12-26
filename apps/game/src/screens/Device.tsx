@@ -74,7 +74,10 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
       buildBackup(readAll(), { sha: __BUILD_SHA__, at: now.toISOString() }),
     );
     const how = await handOff(`ashwake-backup-${now.toISOString().slice(0, 10)}.json`, text);
-    setNote(how === 'failed' ? s.backup.failed : s.backup.saved(how));
+    // A closed sheet made no backup, so there is nothing to say — and an earlier
+    // "saved" goes too, or it would read as the answer to this attempt.
+    if (how === 'cancelled') setNote(null);
+    else setNote(how === 'failed' ? s.backup.failed : s.backup.saved(how));
   };
 
   return (

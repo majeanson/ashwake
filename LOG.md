@@ -12207,3 +12207,22 @@ what it acts on? Unattended (DevHub). **Answer:** it does now; two kinds did not
 4. _Proof._ `screens/shop.test.tsx` in both languages, `text.test.ts`, and
    `e2e/menus.spec.ts` with `e2e/a11y.spec.ts` on Chromium. Not run: WebKit, the
    rest of the e2e suite, `pnpm bake`, and a phone.
+
+### Session 163 — a closed sheet is not a backup (2026-12-26)
+
+**Question:** does BACK UP ever say a backup exists when none does? Unattended
+(DevHub). **Answer:** it did, whenever the share sheet was closed; it does not
+now.
+
+1. _The fault._ `handOff` answered `shared` for a dismissed sheet, under a
+   docblock saying that branch "shows nothing". `Device` printed « Sauvegarde
+   envoyée au menu de partage. » for it, on the screen that holds RESET ALL.
+2. _The change._ A dismissed sheet is `cancelled`, and it still stops the
+   ladder: no download, no clipboard. The device screen says nothing for it and
+   clears an earlier "saved". `s.backup.saved` does not accept the new result,
+   so forgetting the case is a type error. No sentence was added.
+3. _What did not move._ `share()`, the run share: its cancelled case is still
+   `shared`, and the end screen prints nothing for that.
+4. _Proof._ `shell/handOff.test.ts` and `screens/device.test.tsx`, in both
+   languages; the dismissed cases were seen to fail on the old code. Not run:
+   the e2e suite and a phone's own share sheet.

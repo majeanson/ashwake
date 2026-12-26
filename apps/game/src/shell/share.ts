@@ -115,7 +115,7 @@ export async function share(
   }
 }
 
-type HandOffResult = 'shared' | 'downloaded' | 'copied' | 'failed';
+type HandOffResult = 'shared' | 'downloaded' | 'copied' | 'cancelled' | 'failed';
 
 /**
  * Get a BACKUP off the phone, by whatever door this platform has.
@@ -129,8 +129,9 @@ type HandOffResult = 'shared' | 'downloaded' | 'copied' | 'failed';
  * The rung ORDER is Ashwake 1's and was paid for: the download sits above the
  * clipboard because a file is a thing a player still has next month, and below
  * the sheet because a dismissed sheet must not fall through into downloading
- * the file behind their back — hence the AbortError branch, which reports
- * success and shows nothing.
+ * the file behind their back — hence the AbortError branch, which stops there
+ * and answers `cancelled`. Not `shared`, as the run share does: no backup was
+ * made, and the screen that asked for one has RESET ALL on it.
  */
 export async function handOff(name: string, text: string): Promise<HandOffResult> {
   try {
@@ -140,7 +141,7 @@ export async function handOff(name: string, text: string): Promise<HandOffResult
       return 'shared';
     }
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') return 'shared';
+    if (error instanceof Error && error.name === 'AbortError') return 'cancelled';
   }
 
   try {
