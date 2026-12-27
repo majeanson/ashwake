@@ -913,6 +913,18 @@ Rien de neuf dedans. Une trouvaille ne donne que ce que tu ne portes pas déjà,
         territory: (n) => (n === 1 ? 'Un territoire réclamé' : `${nb(n)} territoires réclamés`),
         camp: 'Partie commencée au camp',
       },
+      event: {
+        crossed: (relics) =>
+          relics === null
+            ? 'Tu as traversé vers un nouveau monde'
+            : `Tu as traversé vers un nouveau monde en emportant ${nb(relics)} relique${pl(relics, '', 's')}`,
+        settled: (world) => `Un plateau que tu as gardé est devenu ton monde ${world}`,
+        awake: (world) => `Ton monde ${world} est tout éveillé`,
+        surveyed: (world) => `L’arpentage de ton monde ${world} est complet`,
+        allFinds: (world) => `Toutes les trouvailles de ton monde ${world} sont réclamées`,
+      },
+      emptyDiary: 'Rien au journal pour l’instant. Les quotidiens ont leur propre onglet.',
+      emptyDaily: 'Aucun quotidien terminé pour l’instant.',
       atlas: 'ATLAS',
       atlasNote: 'Le monde où tu es, à travers toutes les parties jouées dessus.',
       /**

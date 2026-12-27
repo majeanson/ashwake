@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { LOCALES } from '@content/locale';
+import { LOCALES, type Locale } from '@content/locale';
+import { ONLY_WORLD, type RecordBook } from '@meta/records';
+import type { RunEntry, TimelineEntry, WorldEventEntry } from '@meta/timeline';
 import { newWorld } from '@meta/world';
 import { stringsFor } from '@text/index';
 import { DialogStack } from '../ui/dialog';
@@ -32,5 +34,123 @@ describe('the three worlds in the hall of fame', () => {
     fireEvent.click(screen.getByRole('tab', { name: s.ui.fame.totals }));
     const rows = [...container.querySelectorAll('.survey li b')].map((b) => b.textContent);
     expect(rows).toEqual([s.ui.worldTally(41, 1334, 12), s.ui.emptyWorld, s.ui.emptyWorld]);
+  });
+});
+
+/** The words this room says for what it holds (2026-12-27). */
+describe('the hall of fame says what happened', () => {
+  const AT = new Date(2026, 11, 20, 12).getTime();
+  const show = (locale: Locale, timeline: readonly TimelineEntry[], records: RecordBook = {}) => {
+    const s = stringsFor(locale);
+    const { container } = render(
+      <DialogStack>
+        <Fame
+          timeline={timeline}
+          records={records}
+          s={s}
+          onBack={() => {}}
+          worlds={{ 1: null, 2: null, 3: null }}
+          atlas={null}
+        />
+      </DialogStack>,
+    );
+    const facts = () =>
+      [...container.querySelectorAll('.facts > div')].map((cell) => [
+        cell.querySelector('.fact-label')?.textContent,
+        cell.querySelector('.fact-value')?.textContent,
+      ]);
+    const notes = () => [...container.querySelectorAll('p.note')].map((p) => p.textContent);
+    return { s, facts, notes };
+  };
+  const event = (over: Partial<WorldEventEntry>): WorldEventEntry => ({
+    at: AT,
+    kind: 'world',
+    event: 'settled',
+    slot: 2,
+    worldSeed: 7,
+    ...over,
+  });
+  const run: RunEntry = {
+    at: AT,
+    kind: 'run',
+    slot: 1,
+    worldSeed: 7,
+    score: 455,
+    reach: 6,
+    arc: '▁▃█',
+    highlights: [],
+    detail: {
+      placements: 30,
+      harvests: 8,
+      popped: 41,
+      bigPop: 120,
+      bigPopAt: 0.5,
+      claims: 2,
+      quests: 1,
+      relics: 9,
+      epitaph: '',
+    },
+  };
+
+  const WORDS = {
+    'fr-CA': {
+      crossed: 'Tu as traversé vers un nouveau monde en emportant 85 reliques',
+      settled: 'Un plateau que tu as gardé est devenu ton monde 2',
+      runs: 'PARTIES',
+      pops: 'RÉCOLTES',
+      tiles: 'TUILES RÉCOLTÉES',
+    },
+    en: {
+      crossed: 'You crossed to a new world carrying 85 relics',
+      settled: 'A board you kept became your world 2',
+      runs: 'RUNS',
+      pops: 'POPPED',
+      tiles: 'TILES POPPED',
+    },
+  } as const;
+
+  it.each(LOCALES)('prints a world event as a sentence and a date (%s)', (locale) => {
+    // Slot 0 is what `cross.ts` stores, and there is no world 0 to name.
+    const { notes } = show(locale, [event({}), event({ event: 'crossed', slot: 0, n: 85 })]);
+    const when = new Date(AT).toLocaleDateString(locale);
+    // Whole rows, newest first, so a stored key has nowhere left to hide.
+    expect(notes()).toEqual([
+      `${WORDS[locale].crossed} · ${when}`,
+      `${WORDS[locale].settled} · ${when}`,
+    ]);
+  });
+
+  it.each(LOCALES)('says a crossing whose relics were never stored (%s)', (locale) => {
+    const { s, notes } = show(locale, [event({ event: 'crossed', slot: 0 })]);
+    expect(notes()[0]).toContain(s.ui.fame.event.crossed(null));
+    expect(notes()[0]).not.toMatch(/reli[cq]|null/);
+  });
+
+  it.each(LOCALES)('says an empty diary and an empty daily tab plainly (%s)', (locale) => {
+    const { s, notes } = show(locale, []);
+    expect(notes()).toEqual([s.ui.fame.emptyDiary]);
+    fireEvent.click(screen.getByRole('tab', { name: s.ui.daily }));
+    expect(notes()).toEqual([s.ui.fame.emptyDaily]);
+  });
+
+  it.each(LOCALES)('names its counts with nouns, not with the buttons (%s)', (locale) => {
+    const { runs, pops, tiles } = WORDS[locale];
+    const { s, facts } = show(locale, [run], {
+      [ONLY_WORLD]: {
+        runs: 1,
+        bestPoints: 455,
+        tilesHarvests: 5,
+        pointsHarvests: 3,
+        arcSum: 0,
+        arcRuns: 0,
+      },
+    });
+    // The opened row: the pops beside the tiles they took, under two names.
+    expect(facts()).toContainEqual([pops, '8']);
+    expect(facts()).toContainEqual([tiles, '41']);
+
+    fireEvent.click(screen.getByRole('tab', { name: s.ui.fame.totals }));
+    expect(facts()[0]).toEqual([runs, '1']);
+    expect(facts()[2]).toEqual([pops, '8']);
   });
 });

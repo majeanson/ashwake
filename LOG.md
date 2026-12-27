@@ -12246,3 +12246,31 @@ now.
 4. _Proof._ `screens/endscreen.test.tsx`: the hold, the touch elsewhere and the
    close were seen to fail on the old code. `e2e/world.spec.ts` on Chromium. Not
    run: WebKit, the rest of the e2e suite, and a phone.
+
+### Session 165 — the hall of fame says what happened (2026-12-27)
+
+**Question:** is every word in the hall of fame true of the player reading it?
+Unattended (DevHub). **Answer:** three kinds were not; they are now.
+
+1. _The faults._ A world event printed its stored key, `settled` or `crossed`.
+   An empty JOURNAL and an empty QUOTIDIEN both printed `view.arc.early`, a
+   sentence about a run the player may never have had. The run and pop counts
+   were labelled with button verbs, NOUVELLE PARTIE and RÉCOLTER.
+2. _The words, for Marc to read._ « Tu as traversé vers un nouveau monde en
+   emportant 85 reliques » (without the relics on a row that never stored them),
+   « Un plateau que tu as gardé est devenu ton monde 2 », « Ton monde 2 est tout
+   éveillé », « L’arpentage de ton monde 2 est complet », « Toutes les
+   trouvailles de ton monde 2 sont réclamées », « Rien au journal pour
+   l’instant. Les quotidiens ont leur propre onglet. », « Aucun quotidien
+   terminé pour l’instant. » The date follows an event as it follows a run. The
+   counts reuse PARTIES and RÉCOLTES.
+3. _Found, and left._ `cross.ts` stores `slot: 0` for every crossing, and the
+   worlds are 1 to 3, so the crossing sentence names no world. And nothing in
+   this body writes `awake`, `surveyed` or `all-finds`: their sentences are for
+   rows no door makes yet.
+4. _What did not move._ `view.arc.early`, what the timeline stores, the order of
+   the rows. `WorldEventEntry.n` has a reader now, so its ruling left
+   `scripts/sweep/allow.ts`. No catalogue snapshot moved.
+5. _Proof._ `screens/fame.test.tsx`, in both languages, and `e2e/menus.spec.ts`
+   on the installed Edge, because Playwright's own Chromium was not there. Not
+   run: WebKit, the rest of the e2e suite, and a phone.

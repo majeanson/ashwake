@@ -2,7 +2,14 @@ import { useMemo, useState } from 'react';
 import { ordinal } from '@text/index';
 import type { Strings } from '@text/Strings';
 import { CONCEPT_ICON } from '@theme/icons';
-import { dailiesOf, runsOf, streamOf, type RunEntry, type TimelineEntry } from '@meta/timeline';
+import {
+  dailiesOf,
+  runsOf,
+  streamOf,
+  type RunEntry,
+  type TimelineEntry,
+  type WorldEventEntry,
+} from '@meta/timeline';
 import type { RecordBook } from '@meta/records';
 import { ONLY_WORLD } from '@meta/records';
 import { perkText } from '@meta/progress';
@@ -137,7 +144,7 @@ export function Fame({
       )}
       {on === 'diary' &&
         (stream.length === 0 ? (
-          <p className="note">{s.view.arc.early}</p>
+          <p className="note">{s.ui.fame.emptyDiary}</p>
         ) : (
           stream.map((entry, i) => (
             <Row
@@ -152,7 +159,7 @@ export function Fame({
 
       {on === 'daily' &&
         (dailies.length === 0 ? (
-          <p className="note">{s.view.arc.early}</p>
+          <p className="note">{s.ui.fame.emptyDaily}</p>
         ) : (
           dailies.map((entry, i) => (
             <Row
@@ -169,9 +176,12 @@ export function Fame({
         <>
           <FactGrid
             facts={[
-              { label: s.ui.newRun, value: runs.length },
+              { label: s.ui.atlasRuns, value: runs.length },
               { label: s.ui.stats.points, value: book?.bestPoints ?? 0 },
-              { label: s.ui.pop, value: (book?.tilesHarvests ?? 0) + (book?.pointsHarvests ?? 0) },
+              {
+                label: s.ui.ending.popped,
+                value: (book?.tilesHarvests ?? 0) + (book?.pointsHarvests ?? 0),
+              },
               { label: s.ui.daily, value: dailies.length },
             ]}
           />
@@ -249,11 +259,11 @@ function Row({
   readonly onWatch?: ((at: number) => void) | undefined;
   readonly canWatch?: ((at: number) => boolean) | undefined;
 }) {
+  const when = new Date(entry.at).toLocaleDateString(s.locale);
   if (entry.kind === 'world') {
-    return <p className="note">{entry.event}</p>;
+    return <p className="note">{`${eventWords(entry, s)} · ${when}`}</p>;
   }
 
-  const when = new Date(entry.at).toLocaleDateString(s.locale);
   /*
    * BOTH DATES IN THE SAME ROW, IN THE SAME FORM (2026-09-02).
    *
@@ -379,7 +389,7 @@ function Row({
               { label: s.ui.stats.points, value: entry.score },
               { label: s.ui.atlasFarthest, value: entry.reach },
               { label: s.ui.fame.detail.placements, value: entry.detail.placements },
-              { label: s.ui.pop, value: entry.detail.harvests },
+              { label: s.ui.ending.popped, value: entry.detail.harvests },
               { label: s.ui.fame.detail.popped, value: entry.detail.popped },
               {
                 label: s.ui.fame.detail.bigPop,
@@ -415,6 +425,24 @@ function Row({
       )}
     </Fold>
   );
+}
+
+/** One world event as its sentence, by the same split as `markWords`. No
+ *  `default`, so an event added to the type is a type error here. */
+function eventWords(e: WorldEventEntry, s: Strings): string {
+  const words = s.ui.fame.event;
+  switch (e.event) {
+    case 'crossed':
+      return words.crossed(e.n ?? null);
+    case 'settled':
+      return words.settled(e.slot);
+    case 'awake':
+      return words.awake(e.slot);
+    case 'surveyed':
+      return words.surveyed(e.slot);
+    case 'all-finds':
+      return words.allFinds(e.slot);
+  }
 }
 
 /** One mark as its sentence: the screen picks the sentence by kind and hands

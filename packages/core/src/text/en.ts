@@ -888,6 +888,18 @@ Nothing new inside. A find grants only what you do not already carry, and only o
         territory: (n) => (n === 1 ? 'A territory claimed' : `${n} territories claimed`),
         camp: 'Began at camp',
       },
+      event: {
+        crossed: (relics) =>
+          relics === null
+            ? 'You crossed to a new world'
+            : `You crossed to a new world carrying ${relics} relic${plural(relics, '', 's')}`,
+        settled: (world) => `A board you kept became your world ${world}`,
+        awake: (world) => `Your world ${world} is fully awake`,
+        surveyed: (world) => `The survey of your world ${world} is complete`,
+        allFinds: (world) => `Every find in your world ${world} is claimed`,
+      },
+      emptyDiary: 'Nothing in the diary yet. Dailies have their own tab.',
+      emptyDaily: 'No daily finished yet.',
       atlas: 'ATLAS',
       atlasNote: 'The world you are in, across every run played on it.',
       /** The run's SHAPE — five facts every finished run kept and no screen

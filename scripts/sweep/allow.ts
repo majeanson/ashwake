@@ -272,9 +272,6 @@ const TIMELINE_SPINE: readonly Ruling[] = (
  *     behaviour, the claim is the test**, and this is the one entry here that
  *     earned its place by gaining a reader rather than by argument.
  *
- * `WorldEventEntry.n` is the exception that is really `TIMELINE_SPINE`'s: it
- * is a highlight's magnitude, waiting on the same screen.
- *
  * **AND ONE ENTRY LEFT THIS LIST BY GAINING A CALLER (2026-09-10), which is
  * the outcome this file's docblock says to hope for.** `meta/route#Route.seed`
  * was here for a day. Extracting the boot ladder into `shell/boot.ts` put a
@@ -298,7 +295,6 @@ const TEST_IS_THE_READER: readonly Ruling[] = (
     'e2e/audit/audit.ts#Finding.value',
     'e2e/audit/audit.ts#Finding.bar',
     'packages/core/src/engine/rng.ts#RngStreams.region',
-    'packages/core/src/meta/timeline.ts#WorldEventEntry.n',
     'packages/core/src/render/paint.ts#SurfaceSamples.label',
     'packages/core/src/render/paint.ts#SurfaceSamples.face',
     'packages/core/src/sim/run.ts#RunResult.death',

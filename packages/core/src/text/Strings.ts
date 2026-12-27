@@ -967,6 +967,28 @@ export type Strings = {
         readonly territory: (n: number) => string;
         readonly camp: string;
       };
+      /**
+       * A WORLD EVENT in the diary (2026-12-27): one sentence per
+       * `WorldEventEntry` kind, which the row used to print as its stored key.
+       * No full stop, because the date follows it the way it follows a run's
+       * score.
+       *
+       * `crossed` takes no world number: `shell/cross.ts` stores slot 0, which
+       * is none of the three worlds. Its relics are everything carried, the
+       * dowry and the run's own, and null on a row that never said.
+       */
+      readonly event: {
+        readonly crossed: (relics: number | null) => string;
+        readonly settled: (world: number) => string;
+        readonly awake: (world: number) => string;
+        readonly surveyed: (world: number) => string;
+        readonly allFinds: (world: number) => string;
+      };
+      /** What the diary and the daily tab say with nothing in them. A device
+       *  that has only played dailies has an empty diary, so that sentence may
+       *  not claim nothing was ever finished. */
+      readonly emptyDiary: string;
+      readonly emptyDaily: string;
       /** The ATLAS tab (2026-09-24), and the line that says what it is. */
       readonly atlas: string;
       readonly atlasNote: string;
