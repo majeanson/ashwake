@@ -9,6 +9,7 @@ import { Fold } from '../ui/Fold';
 import { Icon } from '../ui/Icon';
 import { CHROME_ICON } from '@theme/icons';
 import { Prose, type OnTerm } from '../ui/Prose';
+import { useArmed } from '../ui/useArmed';
 import { useEffect, useRef, useState } from 'react';
 import type { Standing } from '../shell/settle';
 import { SLOTS, type Slot } from '../shell/storage';
@@ -262,12 +263,24 @@ export function EndScreen({
   hold,
   learned,
 }: EndScreenProps) {
-  /* The daily's KEEP THIS BOARD picker: shut until asked for, and `armed` is
-     the slot whose second press would abandon it. Both reset with the screen,
-     which is the whole of their lifetime — there is no way back to this
-     ending once a world has been taken. */
+  /* The KEEP THIS BOARD picker: shut until asked for, and `armed` is the slot
+     whose second press would abandon it, for as long as `useArmed` holds it. */
   const [picking, setPicking] = useState(false);
-  const [armed, setArmed] = useState<Slot | null>(null);
+  const [armed, setArmed, armedRow] = useArmed<Slot>();
+  /*
+   * FOCUS FOLLOWS THE PICKER (2026-12-27). Opening it removes the button that
+   * was pressed, and closing it removes RETOUR, so each hands focus over or it
+   * falls to the page body. It lands on the picker's heading and not on its
+   * first row: a held Enter repeats, and a row is a world.
+   */
+  const keep = useRef<HTMLButtonElement>(null);
+  const pickerLabel = useRef<HTMLParagraphElement>(null);
+  const wasPicking = useRef(false);
+  useEffect(() => {
+    if (picking === wasPicking.current) return;
+    wasPicking.current = picking;
+    (picking ? pickerLabel : keep).current?.focus();
+  }, [picking]);
   /*
    * WHAT THE SHARE BUTTON SAYS AFTER IT HAS BEEN TAPPED.
    *
@@ -739,15 +752,23 @@ export function EndScreen({
           ARMS with `newWorldArmed`'s own words — the same two-step NEW WORLD
           already uses — and only a second press on the armed row goes through.
           An empty slot needs no arming, because there is nothing to lose.
+          RETOUR shuts the list without taking one.
         */}
         {importDaily !== undefined && !picking && (
-          <button type="button" data-action="import-daily" onClick={() => setPicking(true)}>
+          <button
+            ref={keep}
+            type="button"
+            data-action="import-daily"
+            onClick={() => setPicking(true)}
+          >
             {s.ui.ending.continueInWorld}
           </button>
         )}
         {importDaily !== undefined && picking && (
           <>
-            <p className="fact-label">{s.ui.ending.importInto}</p>
+            <p ref={pickerLabel} className="fact-label" tabIndex={-1}>
+              {s.ui.ending.importInto}
+            </p>
             <p className="note">{s.ui.ending.importKeeps}</p>
             {SLOTS.map((slot) => {
               const world = importDaily.worlds[slot];
@@ -760,6 +781,7 @@ export function EndScreen({
               return (
                 <button
                   key={slot}
+                  ref={isArmed ? armedRow : undefined}
                   type="button"
                   data-slot={slot}
                   className={isArmed ? 'armed' : undefined}
@@ -781,6 +803,16 @@ export function EndScreen({
                 </button>
               );
             })}
+            <button
+              type="button"
+              data-action="import-back"
+              onClick={() => {
+                setArmed(null);
+                setPicking(false);
+              }}
+            >
+              {s.ui.back}
+            </button>
           </>
         )}
         {/* SHARE is the game's entire distribution mechanism: it has no store

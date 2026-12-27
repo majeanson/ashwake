@@ -12226,3 +12226,23 @@ now.
 4. _Proof._ `shell/handOff.test.ts` and `screens/device.test.tsx`, in both
    languages; the dismissed cases were seen to fail on the old code. Not run:
    the e2e suite and a phone's own share sheet.
+
+### Session 164 — an armed world does not stay armed (2026-12-27)
+
+**Question:** can one tap on KEEP THIS BOARD's list destroy a world? Unattended
+(DevHub). **Answer:** it could, any time after the row was armed; it cannot now.
+
+1. _The fault._ The picker was a hand-rolled copy of `Confirming` without the
+   half that disarms: a played row armed once stayed armed through SHARE, a
+   scroll or a minute's reading, and the next tap on it replaced that world.
+   The list could not be shut either.
+2. _The change._ The timer and the touch outside are one hook, `ui/useArmed.ts`,
+   read by `Confirming` and by the picker. A hook and not three `Confirming`s,
+   because a list has at most one armed row. BACK shuts the list and disarms it.
+   Focus goes to the list's heading when it opens, not to a row (a held Enter
+   repeats, and a row is a world), and back to KEEP THIS BOARD when it shuts.
+3. _What did not move._ An empty world still takes one tap, a played one two;
+   the rows' words; what a kept board carries.
+4. _Proof._ `screens/endscreen.test.tsx`: the hold, the touch elsewhere and the
+   close were seen to fail on the old code. `e2e/world.spec.ts` on Chromium. Not
+   run: WebKit, the rest of the e2e suite, and a phone.

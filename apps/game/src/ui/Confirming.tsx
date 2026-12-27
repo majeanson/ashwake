@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useArmed } from './useArmed';
 
 /**
  * The two-tap arm (Stage 3, 2026-08-29).
@@ -25,29 +25,9 @@ type ConfirmingProps = {
   readonly holdMs?: number;
 };
 
-const HOLD_MS = 4000;
-
-export function Confirming({ label, armed, onConfirm, holdMs = HOLD_MS }: ConfirmingProps) {
-  const [ready, setReady] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-
-  // Disarm on a timer, and on any touch outside this control: reaching for
-  // something else is a change of mind, and an armed button left sitting is a
-  // trap for the next tap.
-  useEffect(() => {
-    if (!ready) return;
-    const timer = setTimeout(() => setReady(false), holdMs);
-    const away = (event: PointerEvent): void => {
-      if (!(event.target instanceof Node) || !button.current?.contains(event.target)) {
-        setReady(false);
-      }
-    };
-    document.addEventListener('pointerdown', away);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('pointerdown', away);
-    };
-  }, [ready, holdMs]);
+export function Confirming({ label, armed, onConfirm, holdMs }: ConfirmingProps) {
+  // The timer and the touch outside that disarm it: `useArmed`.
+  const [ready, setReady, button] = useArmed<true>(holdMs);
 
   return (
     <button
@@ -61,7 +41,7 @@ export function Confirming({ label, armed, onConfirm, holdMs = HOLD_MS }: Confir
       // hears the consequence at the moment the consequence is what is meant.
       onClick={() => {
         if (ready) {
-          setReady(false);
+          setReady(null);
           onConfirm();
         } else {
           setReady(true);

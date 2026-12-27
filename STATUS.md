@@ -85,6 +85,11 @@ Small since: **2026-12-26 — BACK UP claims nothing when its share sheet is
 closed**: the status line is left without a "saved" sentence, an earlier one
 included (`LOG.md` Session 163). Not yet done on a phone.
 
+Small since: **2026-12-27 — KEEP THIS BOARD's list goes quiet and can be
+shut**: a played world left armed disarms after four seconds or on a touch
+elsewhere, and BACK closes the list without taking one (`LOG.md` Session 164).
+Not yet done on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't
