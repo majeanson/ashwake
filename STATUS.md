@@ -104,6 +104,10 @@ diary's twenty**, where they were never counted or stripped; a diary already
 over is trimmed at its next finished run (`LOG.md` Session 167). Not yet done
 on a phone.
 
+Small since: **2026-12-27 — a daily's row says its score and its arc**, after
+the date and the try, and a run that never popped leaves no stray `·` on any row
+(`LOG.md` Session 168). Not yet seen on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

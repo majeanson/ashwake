@@ -246,7 +246,8 @@ export function Fame({
  * One night, folded.
  *
  * The summary line is what a list needs — a score and the shape of the run —
- * and everything that makes it a memory rather than a number is inside.
+ * and everything that makes it a memory rather than a number is inside. All
+ * three kinds say both, a daily after its date and its try (2026-12-27).
  */
 function Row({
   entry,
@@ -293,6 +294,10 @@ function Row({
    * A daily's date IS its identity, so the title keeps it and the row drops the
    * timestamp. An ordinary run has no date of its own and keeps `when`, which
    * is the only thing placing it in a device's history at all.
+   *
+   * The score and the arc follow the try since 2026-12-27. Without them the row
+   * said when and never how it went, and a daily stored before `detail` existed
+   * opened onto nothing, so its score was printed nowhere.
    */
   /*
    * AND A SHARED BOARD SAYS WHOSE IT WAS (2026-09-09, Marc's ruling on
@@ -303,13 +308,17 @@ function Row({
    * yours — the same way a daily's row leads with its date. The score, the arc
    * and the timestamp follow in the shape every other row uses, so the diary
    * reads as one list rather than three.
+   *
+   * `arc` is '' on a run that never popped, so empty parts are dropped before
+   * the join: no kind is left with a doubled or a dangling `·`.
    */
-  const summary =
+  const parts =
     entry.kind === 'daily'
-      ? `${s.ui.daily} · ${dayOf(entry.date)} · ${ordinal(entry.try, s.locale)}`
+      ? [s.ui.daily, dayOf(entry.date), ordinal(entry.try, s.locale), `${entry.score}`, entry.arc]
       : entry.kind === 'shared'
-        ? `${s.ui.fame.shared(entry.seed)} · ${entry.score} · ${entry.arc} · ${when}`
-        : `${entry.score} · ${entry.arc} · ${when}`;
+        ? [s.ui.fame.shared(entry.seed), `${entry.score}`, entry.arc, when]
+        : [`${entry.score}`, entry.arc, when];
+  const summary = parts.filter((part) => part !== '').join(' · ');
   /*
    * AND A RUN'S MARKS, like Ashwake 1 (Marc, 2026-09-24: "show them like
    * ashwake 1"). The count rides on the summary line after the fame mark; the

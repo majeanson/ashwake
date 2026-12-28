@@ -12309,3 +12309,23 @@ Unattended (DevHub). **Answer:** it did not; it does now.
    a row, and the untouched array when nothing is over.
 4. _Proof._ `meta/timeline.test.ts` and `shell/settle.test.ts`, both new cases
    seen to fail on the old code. Not run: the e2e suite, and a phone.
+
+### Session 168 — a daily's row says how it went (2026-12-27)
+
+**Question:** does every row in the hall of fame say its score before it is
+opened? Unattended (DevHub). **Answer:** a daily's did not; it does now.
+
+1. _The fault._ A daily's closed row was « QUOTIDIEN · date · 2e », though
+   `DailyEntry` always stores a score and an arc. One stored without `detail`
+   opened onto nothing, so its score was printed nowhere.
+2. _The change._ « QUOTIDIEN · 2026-12-20 · 2e · 1334 · ▂▅█ ». The three kinds
+   list their parts and one join drops the empty ones, so a run that never
+   popped leaves no doubled or dangling `·` on any row.
+3. _What did not move._ A run's and a shared board's row with an arc, the opened
+   row, the order, the store, the catalogue; `DailyEntry.best` stays deferred.
+4. _Proof._ `screens/fame.test.tsx`, in both languages, the daily cases seen to
+   fail on the old row. The QUOTIDIEN tab in French on Chromium at 320 and 390 px,
+   by a probe that was not kept: a six-digit score with a full arc takes three
+   lines at 320 and two at 390, no `·` alone on a line, nothing past the caret.
+   `e2e/menus.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e suite,
+   and a phone.

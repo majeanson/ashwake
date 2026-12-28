@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, type Locale } from '@content/locale';
 import { ONLY_WORLD, type RecordBook } from '@meta/records';
-import type { RunEntry, TimelineEntry, WorldEventEntry } from '@meta/timeline';
+import type { DailyEntry, RunEntry, TimelineEntry, WorldEventEntry } from '@meta/timeline';
 import { newWorld } from '@meta/world';
 import { stringsFor } from '@text/index';
 import { DialogStack } from '../ui/dialog';
@@ -60,7 +60,10 @@ describe('the hall of fame says what happened', () => {
         cell.querySelector('.fact-value')?.textContent,
       ]);
     const notes = () => [...container.querySelectorAll('p.note')].map((p) => p.textContent);
-    return { s, facts, notes };
+    /** Each row as it reads closed. */
+    const rows = () =>
+      [...container.querySelectorAll('.fold > summary')].map((row) => row.textContent);
+    return { s, facts, notes, rows };
   };
   const event = (over: Partial<WorldEventEntry>): WorldEventEntry => ({
     at: AT,
@@ -152,5 +155,48 @@ describe('the hall of fame says what happened', () => {
     fireEvent.click(screen.getByRole('tab', { name: s.ui.fame.totals }));
     expect(facts()[0]).toEqual([runs, '1']);
     expect(facts()[2]).toEqual([pops, '8']);
+  });
+
+  const day = (locale: Locale) => new Date(AT).toLocaleDateString(locale);
+  const daily: DailyEntry = {
+    at: AT,
+    kind: 'daily',
+    date: '2026-12-20',
+    score: 1334,
+    reach: 9,
+    arc: '▂▅█',
+    try: 2,
+    best: true,
+  };
+  const SECOND_DAILY = {
+    'fr-CA': `QUOTIDIEN · ${day('fr-CA')} · 2e`,
+    en: `DAILY · ${day('en')} · 2nd`,
+  } as const;
+
+  it.each(LOCALES)('says a daily’s score and arc on the closed row (%s)', (locale) => {
+    // One without its end screen, one with: the closed rows read the same.
+    const { s, rows } = show(locale, [daily, { ...daily, at: AT + 1, detail: run.detail! }]);
+    fireEvent.click(screen.getByRole('tab', { name: s.ui.daily }));
+    // Whole rows, so a date printed twice would show.
+    const row = `${SECOND_DAILY[locale]} · 1334 · ▂▅█`;
+    expect(rows()).toEqual([row, row]);
+  });
+
+  it.each(LOCALES)('leaves no stray separator on a daily that never popped (%s)', (locale) => {
+    const { s, rows } = show(locale, [{ ...daily, score: 0, arc: '' }]);
+    fireEvent.click(screen.getByRole('tab', { name: s.ui.daily }));
+    // A score of nothing is still a score.
+    expect(rows()).toEqual([`${SECOND_DAILY[locale]} · 0`]);
+  });
+
+  it.each(LOCALES)('prints a run and a shared board as it always has (%s)', (locale) => {
+    const { s, rows } = show(locale, [
+      run,
+      { at: AT, kind: 'shared', seed: 4242, score: 88, reach: 5, arc: '▁█' },
+    ]);
+    expect(rows()).toEqual([
+      `${s.ui.fame.shared(4242)} · 88 · ▁█ · ${day(locale)}`,
+      `455 · ▁▃█ · ${day(locale)}`,
+    ]);
   });
 });
