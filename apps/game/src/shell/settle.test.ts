@@ -451,6 +451,16 @@ describe('a run played on somebody else’s seed', () => {
     expect(streamOf(after.timeline, 1)).toHaveLength(0);
   });
 
+  it('holds the diary to its picture budget, keeping every row', () => {
+    const old = sharedOf(settle({ ...settling, shot: 'data:image/jpeg;base64,old' }).timeline);
+    const over: Timeline = Array.from({ length: 25 }, () => old[0]!);
+    const after = settle({ ...settling, timeline: over, shot: 'data:image/jpeg;base64,new' });
+    const rows = sharedOf(after.timeline);
+    expect(rows).toHaveLength(26);
+    expect(rows.filter((r) => r.detail?.shot !== undefined)).toHaveLength(20);
+    expect(rows.at(-1)?.detail?.shot).toBe('data:image/jpeg;base64,new');
+  });
+
   it('still folds a run played on its OWN world', () => {
     const own = { ...settling, world: newWorld(snap.state.rootSeed) };
     expect(settle(own).world.runs).toBe(1);

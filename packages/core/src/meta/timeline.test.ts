@@ -273,8 +273,36 @@ describe('capShots', () => {
     expect(capped[3]).toEqual(crossed({ at: 4 }));
   });
 
+  const shotShared = (at: number): Extract<Timeline[number], { kind: 'shared' }> => ({
+    at,
+    kind: 'shared',
+    seed: 99,
+    score: 120,
+    reach: 7,
+    arc: '▁▃▆',
+    detail: { ...baseDetail, shot: `data:image/jpeg;base64,${at}` },
+  });
+
+  it('counts and strips shared rows alongside runs and dailies, newest kept', () => {
+    const t: Timeline = [
+      shotShared(1),
+      shotRun(2),
+      daily({ at: 3, detail: { ...baseDetail, shot: 'data:image/jpeg;base64,3' } }),
+      shotShared(4),
+    ];
+    const capped = capShots(t, 2);
+    expect(capped.map((e) => (e.kind === 'world' ? undefined : e.detail?.shot))).toEqual([
+      undefined,
+      undefined,
+      'data:image/jpeg;base64,3',
+      'data:image/jpeg;base64,4',
+    ]);
+    // Seed, score, reach, arc and every other detail fact stay.
+    expect(capped[0]).toEqual({ ...shotShared(1), detail: baseDetail });
+  });
+
   it('returns the same array untouched when nothing is over budget', () => {
-    const t: Timeline = [shotRun(1), run({ at: 2 })];
+    const t: Timeline = [shotRun(1), run({ at: 2 }), shotShared(3)];
     expect(capShots(t, 2)).toBe(t);
     expect(capShots([], 5)).toEqual([]);
   });

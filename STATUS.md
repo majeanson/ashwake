@@ -99,6 +99,11 @@ Small since: **2026-12-27 — an open goal in THE SURVEY shows its price**, « +
 reliques », where it said the relics were already banked (`LOG.md` Session 166).
 Not yet seen on a phone.
 
+Small since: **2026-12-27 — pictures of shared boards count against the
+diary's twenty**, where they were never counted or stripped; a diary already
+over is trimmed at its next finished run (`LOG.md` Session 167). Not yet done
+on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

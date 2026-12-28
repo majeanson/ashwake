@@ -12292,3 +12292,20 @@ Unattended (DevHub). **Answer:** it did not; it does now.
    snapshot moved, and no budget bar.
 4. _Proof._ `screens/atlas.test.tsx`, in both languages, seen to fail on the old
    row. Not run: the e2e suite, and a phone.
+
+### Session 167 — shared boards' pictures count too (2026-12-27)
+
+**Question:** is the diary's picture budget really a budget? Unattended
+(DevHub). **Answer:** not for shared boards; it is now.
+
+1. _The fault._ `capShots` picked the rows that carry a picture by naming `run`
+   and `daily`. `shared` rows came later with the same `detail.shot` and were
+   skipped, so their pictures were neither counted nor stripped, though
+   `settle` wraps them in the cap.
+2. _The change._ It excludes `world` instead, so a new kind with a `detail` is
+   counted without anyone remembering it. No migration: the whole diary is
+   walked at each settle.
+3. _What did not move._ `SHOTS_KEPT` (20), `SHOT_CHAR_MAX`, every other fact on
+   a row, and the untouched array when nothing is over.
+4. _Proof._ `meta/timeline.test.ts` and `shell/settle.test.ts`, both new cases
+   seen to fail on the old code. Not run: the e2e suite, and a phone.

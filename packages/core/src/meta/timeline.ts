@@ -341,6 +341,11 @@ export const appendEntry = (t: Timeline, e: TimelineEntry): Timeline => [...t, e
  * (~10KB each against the storage audit's multi-MB budget). The one
  * deliberate exception to "never compacted", and it compacts only the
  * decoration. Identity-preserving when nothing is over budget.
+ *
+ * Every kind with a `detail` counts against the one budget. `world` is the
+ * only kind ruled OUT, so a new kind cannot be forgotten the way `shared`
+ * was: its pictures went uncapped. The whole diary is walked every time, so
+ * one already over budget is trimmed by the next settle, with no migration.
  */
 export function capShots(t: Timeline, keep: number): Timeline {
   let kept = 0;
@@ -348,7 +353,7 @@ export function capShots(t: Timeline, keep: number): Timeline {
   const out: TimelineEntry[] = [];
   for (let i = t.length - 1; i >= 0; i--) {
     const e = t[i]!;
-    const d = e.kind === 'run' || e.kind === 'daily' ? e.detail : undefined;
+    const d = e.kind === 'world' ? undefined : e.detail;
     if (d?.shot !== undefined && ++kept > keep) {
       const trimmed: { -readonly [K in keyof RunDetail]?: RunDetail[K] } = { ...d };
       delete trimmed.shot;
