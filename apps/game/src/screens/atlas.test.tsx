@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { GOALS } from '@content/goals';
 import { pickLocale } from '@content/locale';
 import { PERKS } from '@meta/progress';
 import { newWorld, UNLOCKS, type WorldMemory } from '@meta/world';
@@ -52,5 +53,37 @@ describe('the atlas fractions', () => {
   it('says nothing is unlocked on a world with no shrine woken', () => {
     render(<Atlas world={world()} s={s} />);
     expect(screen.queryByText(new RegExp(s.ui.atlasUnlocked))).toBeNull();
+  });
+});
+
+/**
+ * The price beside a goal still open (2026-12-27).
+ *
+ * The row borrowed the end screen's sentence for relics a run has already
+ * paid, so a goal nobody had met read "40 relics banked".
+ */
+describe.each(['fr-CA', 'en'])('the survey, in %s', (locale) => {
+  const s = stringsFor(pickLocale([locale]));
+
+  it('says what an open goal pays, and nothing beside a met one', () => {
+    const [met, ...open] = GOALS;
+    render(<Atlas world={world()} s={s} survey={[met!.id]} />);
+    // Matched raw: the default normaliser flattens the no-break space in « 40 % ».
+    const row = (goal: (typeof GOALS)[number]) =>
+      screen.getByText(s.goal[goal.id], { normalizer: (text) => text }).closest('li')!;
+
+    for (const goal of open) {
+      expect(row(goal).querySelector('b')?.textContent).toBe(s.ui.surveyPays(goal.reward));
+    }
+    // The whole row, so a price in any element would show.
+    expect(row(met!).textContent).toBe(s.goal[met!.id]);
+    for (const goal of GOALS) {
+      expect(row(goal).textContent).not.toContain(s.ui.ending.relicsBanked(goal.reward));
+    }
+  });
+
+  it('counts one relic as one', () => {
+    const words = locale === 'en' ? ['+1 relic', '+40 relics'] : ['+1 relique', '+40 reliques'];
+    expect([s.ui.surveyPays(1), s.ui.surveyPays(40)]).toEqual(words);
   });
 });

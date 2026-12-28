@@ -1270,6 +1270,14 @@ export type Strings = {
     /** The five world goals, met and unmet — the atlas's own fold. */
     readonly survey: string;
     /**
+     * What a goal still open WILL pay, beside it in the survey (2026-12-27).
+     *
+     * Not `ending.relicsBanked`, which the row borrowed: that one says a
+     * finished run has already paid. The words are `goalMet`'s own, so the
+     * price a goal shows is the price the ending announces.
+     */
+    readonly surveyPays: (relics: number) => string;
+    /**
      * The atlas, headed on the END SCREEN (2026-09-01).
      *
      * The ending already carries a stat grid of the RUN, so the world block

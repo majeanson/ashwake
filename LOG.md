@@ -12274,3 +12274,21 @@ Unattended (DevHub). **Answer:** three kinds were not; they are now.
 5. _Proof._ `screens/fame.test.tsx`, in both languages, and `e2e/menus.spec.ts`
    on the installed Edge, because Playwright's own Chromium was not there. Not
    run: WebKit, the rest of the e2e suite, and a phone.
+
+### Session 166 — a goal still open says what it will pay (2026-12-27)
+
+**Question:** does the survey tell the truth about a goal nobody has met yet?
+Unattended (DevHub). **Answer:** it did not; it does now.
+
+1. _The fault._ The atlas borrowed `ui.ending.relicsBanked` for the price beside
+   an open goal, so L'ARPENTAGE read « 40 reliques mises de côté » next to
+   something not done. That sentence is the end screen's, for relics a finished
+   run has already paid.
+2. _The words, for Marc to read._ « +40 reliques », and « +1 relique » for one;
+   "+40 relics" and "+1 relic" in English. One entry, `ui.surveyPays`, in the
+   words `goalMet` already uses when the ending announces the goal.
+3. _What did not move._ The goals, their rewards and when they pay; the layout; a
+   met goal still shows no price; `relicsBanked` and the end screen. No catalogue
+   snapshot moved, and no budget bar.
+4. _Proof._ `screens/atlas.test.tsx`, in both languages, seen to fail on the old
+   row. Not run: the e2e suite, and a phone.

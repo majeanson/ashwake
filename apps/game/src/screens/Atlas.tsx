@@ -112,7 +112,7 @@ export function Atlas({
                 {/* What it PAYS, on the ones still open: a goal with no price
                     beside it is a chore, and this is the number that makes
                     walking another five rings worth it. */}
-                {!met.has(goal.id) && <b>{s.ui.ending.relicsBanked(goal.reward)}</b>}
+                {!met.has(goal.id) && <b>{s.ui.surveyPays(goal.reward)}</b>}
               </li>
             ))}
           </ul>

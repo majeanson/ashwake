@@ -993,6 +993,7 @@ Nothing new inside. A find grants only what you do not already carry, and only o
     atlasFinds: 'FINDS',
     atlasUnlocked: 'UNLOCKED',
     survey: 'THE SURVEY',
+    surveyPays: (relics) => `+${relics} relic${plural(relics, '', 's')}`,
     thisWorld: 'THIS WORLD',
     worldTally: (runs, best, reach) =>
       unsplit(`${runs} ${plural(runs, 'run', 'runs')}`, `best ${best}`, `reach ${reach}`),

@@ -1026,6 +1026,7 @@ Rien de neuf dedans. Une trouvaille ne donne que ce que tu ne portes pas déjà,
     atlasFinds: 'TROUVAILLES',
     atlasUnlocked: 'DÉBLOQUÉ',
     survey: 'L’ARPENTAGE',
+    surveyPays: (relics) => `+${nb(relics)} relique${pl(relics, '', 's')}`,
     thisWorld: 'CE MONDE',
     worldTally: (runs, best, reach) =>
       unsplit(

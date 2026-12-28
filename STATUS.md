@@ -95,6 +95,10 @@ and a crossing are dated sentences instead of stored keys, an empty JOURNAL or
 QUOTIDIEN says it is empty, and the counts are PARTIES and RÉCOLTES (`LOG.md`
 Session 165). Not yet seen on a phone.
 
+Small since: **2026-12-27 — an open goal in THE SURVEY shows its price**, « +40
+reliques », where it said the relics were already banked (`LOG.md` Session 166).
+Not yet seen on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't
