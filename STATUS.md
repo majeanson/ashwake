@@ -113,6 +113,11 @@ the paste box opens the file picker, and the file is described and restored by
 the same two taps as a paste (`LOG.md` Session 169). The picker has not been
 tried on a real phone.
 
+Small since: **2026-12-28 — a large number is written in French** (`16 900`) on
+the end screen, the breakdown, the hall of fame, the atlas and the shop; the
+stat row and the POP button still print raw digits (`LOG.md` Session 170). Not
+yet seen on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

@@ -12355,3 +12355,34 @@ it; they can choose the file now.
    picker, a good file is described and a wrong one refused. `e2e/restore.spec.ts`
    on Chromium. The picker was not tried on a real phone. Not run: WebKit, and
    the rest of the e2e suite.
+
+### Session 170 — a large number is written in French (2026-12-28)
+
+**Question:** does a screen write a large number the way the catalogue does?
+Unattended (DevHub). **Answer:** not where it printed the number itself; five
+screens do now, and the board's own two controls still do not.
+
+1. _The fault._ `fmtInt` groups French from five digits up, and the catalogue
+   always uses it. The end screen's score, the hall of fame's rows, the fact
+   grids, the breakdown and the shop's balance printed the bare number, so
+   `16900` stood beside a hidden heading that said « 16 900 points ».
+2. _The change._ Each goes through `fmtInt`. `FactGrid` and `Bars` take the
+   locale and format there, so no caller can forget; a string (`3/5`, `40%`) is
+   printed as it came. No value printed there can carry a fraction: pops are
+   floored, splits are settled to whole points, bonuses and sites are whole
+   multiples, relics are floored. So nothing needed `fmt1`.
+3. _One overflow._ At 320 px `116 900` was 0.8 px wider than the 3rem column
+   beside a bar. That column now grows for a figure that needs it and is 3rem
+   for every other.
+4. _What still prints raw digits, on purpose._ The in-game stat row (`Hud.tsx`)
+   and the POP button (`ActionBar.tsx`): their widths are tuned to digit count
+   and that screen is under Marc's review.
+5. _Seen and left._ `ui.fame.shared` groups a shared board's SEED in French
+   (« PLATEAU PARTAGÉ 42 424 »), and a seed is a name. It is the catalogue's
+   wording, so it is Marc's to rule on.
+6. _Proof._ The `endscreen`, `fame`, `payout`, `shop` and `atlas` tests, in both
+   languages, at 16900 and 1204, the French cases seen to fail on the old code.
+   The end screen on Chromium at 320 px in both languages, by a probe that was
+   not kept: nothing past its box up to seven digits. `e2e/menus.spec.ts` on
+   Chromium; its ledger check strips the French separator and nothing else. Not
+   run: WebKit, the rest of the e2e suite, and a phone.

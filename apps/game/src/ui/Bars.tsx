@@ -1,3 +1,5 @@
+import type { Locale } from '@content/locale';
+import { fmtInt } from '@text/index';
 import type { IconName } from '@theme/icons';
 import { Icon } from './Icon';
 /**
@@ -23,6 +25,7 @@ type Bar = {
   /** A mark drawn INSTEAD of the label, where the row already has one in the
    *  game's vocabulary. `label` stays as the accessible name and the key. */
   readonly icon?: IconName | undefined;
+  /** Always whole: the engine settles every split to whole points. */
   readonly value: number;
   /** A CSS colour, normally `var(--tile-green)` and friends. Defaults to ink. */
   readonly paint?: string | undefined;
@@ -31,9 +34,11 @@ type Bar = {
 export function Bars({
   rows,
   heading,
+  locale,
 }: {
   readonly rows: readonly Bar[];
   readonly heading?: string;
+  readonly locale: Locale;
 }) {
   const top = Math.max(1, ...rows.map((row) => row.value));
   return (
@@ -56,7 +61,7 @@ export function Bars({
               }}
             />
           </span>
-          <span className="fact-value bar-value">{row.value}</span>
+          <span className="fact-value bar-value">{fmtInt(row.value, locale)}</span>
         </div>
       ))}
     </div>

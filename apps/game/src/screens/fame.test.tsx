@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, type Locale } from '@content/locale';
 import { ONLY_WORLD, type RecordBook } from '@meta/records';
 import type { DailyEntry, RunEntry, TimelineEntry, WorldEventEntry } from '@meta/timeline';
 import { newWorld } from '@meta/world';
-import { stringsFor } from '@text/index';
+import { NNBSP, stringsFor } from '@text/index';
 import { DialogStack } from '../ui/dialog';
 import { Fame } from './Fame';
 
@@ -198,5 +198,33 @@ describe('the hall of fame says what happened', () => {
       `${s.ui.fame.shared(4242)} · 88 · ▁█ · ${day(locale)}`,
       `455 · ▁▃█ · ${day(locale)}`,
     ]);
+  });
+
+  /** The marks inside an opened row grouped a score its closed row did not (2026-12-28). */
+  it.each(LOCALES)('writes a large score the language’s way on every row (%s)', (locale) => {
+    const at = (score: number) => {
+      const { s, rows, facts } = show(locale, [
+        { ...run, score },
+        { at: AT, kind: 'shared', seed: 4242, score, reach: 5, arc: '▁█' },
+        { ...daily, score },
+      ]);
+      // POINTS, the opened run's first cell.
+      const seen = { diary: rows(), points: facts()[0]?.[1] };
+      fireEvent.click(screen.getByRole('tab', { name: s.ui.daily }));
+      const dailies = rows();
+      cleanup();
+      return { ...seen, dailies };
+    };
+    const expected = (n: string) => ({
+      diary: [
+        `${stringsFor(locale).ui.fame.shared(4242)} · ${n} · ▁█ · ${day(locale)}`,
+        `${n} · ▁▃█ · ${day(locale)}`,
+      ],
+      points: n,
+      dailies: [`${SECOND_DAILY[locale]} · ${n} · ▂▅█`],
+    });
+
+    expect(at(16900)).toEqual(expected(locale === 'en' ? '16900' : `16${NNBSP}900`));
+    expect(at(1204)).toEqual(expected('1204'));
   });
 });

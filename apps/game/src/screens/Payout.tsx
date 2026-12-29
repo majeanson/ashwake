@@ -2,6 +2,7 @@ import { COLOURS, RARITIES, POINT_SOURCES, TUNING } from '@content/tuning';
 import { COLOUR_ICON } from '@theme/icons';
 import { namesOf, type Theme } from '@theme/tokens';
 import type { HudView } from '@view/view';
+import { fmtInt } from '@text/index';
 import type { Strings } from '@text/Strings';
 import { Arc } from '../ui/Arc';
 import { Bars } from '../ui/Bars';
@@ -81,20 +82,28 @@ export function Payout({
   const claimBonus = summary.claims * TUNING.endClaimBonus;
   const pops = points - reachBonus - claimBonus - summary.sitePoints;
   const bonuses = TUNING.endReachBonus > 0 || TUNING.endClaimBonus > 0;
+  /** Every term is whole: pops are floored, the rest are whole multiples. */
+  const written = (n: number): string => fmtInt(n, s.locale);
 
   return (
     <Fold summary={s.ui.details}>
       {bonuses && (
         <dl className="payout-rows">
-          <Row label={s.payout.pops} value={pops} />
-          {summary.sitePoints > 0 && <Row label={s.payout.sites} value={summary.sitePoints} sign />}
-          <Row label={s.payout.reachBonus(reach, TUNING.endReachBonus)} value={reachBonus} sign />
+          <Row label={s.payout.pops} value={written(pops)} />
+          {summary.sitePoints > 0 && (
+            <Row label={s.payout.sites} value={written(summary.sitePoints)} sign />
+          )}
           <Row
-            label={s.payout.claimBonus(summary.claims, TUNING.endClaimBonus)}
-            value={claimBonus}
+            label={s.payout.reachBonus(reach, TUNING.endReachBonus)}
+            value={written(reachBonus)}
             sign
           />
-          <Row label={s.payout.total} value={points} total />
+          <Row
+            label={s.payout.claimBonus(summary.claims, TUNING.endClaimBonus)}
+            value={written(claimBonus)}
+            sign
+          />
+          <Row label={s.payout.total} value={written(points)} total />
         </dl>
       )}
 
@@ -108,6 +117,7 @@ export function Payout({
       {split !== null && (
         <>
           <Bars
+            locale={s.locale}
             heading={s.payout.byColour}
             rows={COLOURS.map((colour) => ({
               // The mark rather than a word: it is the one the board, the
@@ -120,6 +130,7 @@ export function Payout({
             }))}
           />
           <Bars
+            locale={s.locale}
             heading={s.payout.byRarity}
             rows={RARITIES.map((rarity) => ({
               label: s.payout.rarity[rarity],
@@ -131,6 +142,7 @@ export function Payout({
             }))}
           />
           <Bars
+            locale={s.locale}
             heading={s.payout.bySource}
             rows={POINT_SOURCES.map((source) => ({
               label: s.payout.source[source],
@@ -148,7 +160,7 @@ export function Payout({
       */}
       {!bonuses && summary.sitePoints > 0 && (
         <p className="note">
-          {s.payout.sites} {summary.sitePoints}
+          {s.payout.sites} {written(summary.sitePoints)}
         </p>
       )}
     </Fold>
@@ -169,7 +181,8 @@ function Row({
   total,
 }: {
   readonly label: string;
-  readonly value: number;
+  /** Already written in the language, by `written` above. */
+  readonly value: string;
   /** A bonus reads as an addition; the base and the total do not. */
   readonly sign?: boolean;
   readonly total?: boolean;

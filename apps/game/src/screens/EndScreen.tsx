@@ -3,6 +3,7 @@ import { hasBeenPlayed, type WorldMemory } from '@meta/world';
 import type { Theme } from '@theme/tokens';
 import { arcNote, type HudView } from '@view/view';
 import { GOALS, type GoalId } from '@content/goals';
+import { fmtInt } from '@text/index';
 import type { Strings } from '@text/Strings';
 import { FactGrid } from '../ui/FactGrid';
 import { Fold } from '../ui/Fold';
@@ -468,7 +469,7 @@ export function EndScreen({
           the screen reader get, because "heading level 1, 4210" is a landmark
           that names nothing. */}
       <h1 className="end-score">
-        <span aria-hidden="true">{hud.points}</span>
+        <span aria-hidden="true">{fmtInt(hud.points, s.locale)}</span>
         <span className="visually-hidden">{s.ui.ending.scored(hud.points)}</span>
       </h1>
 
@@ -575,6 +576,7 @@ export function EndScreen({
       */}
       {!slim && (
         <FactGrid
+          locale={s.locale}
           facts={[
             { label: statLabel('map', s), value: hud.depthValue },
             { label: s.ui.ending.placements, value: hud.placements },

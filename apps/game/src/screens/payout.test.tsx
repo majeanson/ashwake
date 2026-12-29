@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { LOCALES } from '@content/locale';
 import { COLOURS, POINT_SOURCES, RARITIES } from '@content/tuning';
-import { stringsFor } from '@text/index';
+import { NNBSP, stringsFor } from '@text/index';
 import type { HudView } from '@view/view';
 import { Arc } from '../ui/Arc';
 import { Bars } from '../ui/Bars';
@@ -52,6 +53,7 @@ describe('Bars', () => {
   it('measures every bar against the largest row, not the total', () => {
     render(
       <Bars
+        locale="en"
         rows={[
           { label: 'BIG', value: 10 },
           { label: 'HALF', value: 5 },
@@ -66,9 +68,48 @@ describe('Bars', () => {
   });
 
   it('keeps a row worth nothing, so the list never changes shape', () => {
-    render(<Bars rows={[{ label: 'NONE', value: 0 }]} />);
+    render(<Bars locale="en" rows={[{ label: 'NONE', value: 0 }]} />);
     expect(screen.getByText('NONE')).toBeTruthy();
     expect(screen.getByText('0')).toBeTruthy();
+  });
+});
+
+/** The ledger and the bars, written the way the score over them is (2026-12-28). */
+describe.each(LOCALES)('a large breakdown, in %s', (locale) => {
+  const s = stringsFor(locale);
+  const show = (n: number) => {
+    const { container } = render(
+      <Payout
+        theme={SETTLEMENT}
+        summary={summary({
+          sitePoints: n,
+          points: {
+            ...summary().points!,
+            byColour: { green: n, yellow: 0, red: 0, blue: 0 },
+          },
+        })}
+        points={n * 2}
+        reach={0}
+        harvests={[]}
+        s={s}
+      />,
+    );
+    const texts = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((el) => el.textContent);
+    return {
+      rows: texts('.payout-row dd'),
+      green: texts('.bar-value')[COLOURS.indexOf('green')],
+    };
+  };
+
+  it('groups the rows, the total and the bars in French alone', () => {
+    const [one, two] = locale === 'en' ? ['16900', '33800'] : [`16${NNBSP}900`, `33${NNBSP}800`];
+    // Pops, sites, reach, claims, total.
+    expect(show(16900)).toEqual({ rows: [one, `+${one}`, '+0', '+0', two], green: one });
+  });
+
+  it('leaves four digits closed', () => {
+    expect(show(1204)).toEqual({ rows: ['1204', '+1204', '+0', '+0', '2408'], green: '1204' });
   });
 });
 

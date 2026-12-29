@@ -57,6 +57,7 @@ export function Atlas({
   return (
     <section className="atlas">
       <FactGrid
+        locale={s.locale}
         facts={[
           { label: s.ui.atlasRuns, value: world.runs },
           { label: s.ui.atlasBest, value: world.bestPoints },

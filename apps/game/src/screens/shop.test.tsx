@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '@content/locale';
@@ -12,8 +12,9 @@ import {
   upgradeText,
   type Progress,
 } from '@meta/progress';
-import { stringsFor } from '@text/index';
+import { NNBSP, stringsFor } from '@text/index';
 import { resolveTheme } from '@theme/index';
+import { DialogStack } from '../ui/dialog';
 import { Shop } from './Shop';
 
 /**
@@ -34,6 +35,37 @@ const progress: Progress = {
   equipped: [worn.id],
   bought: { [top.id]: top.levels },
 };
+
+/** The visible balance beside a hidden sentence that was already grouped
+ *  (2026-12-28), in both places the shop is drawn. */
+describe.each(LOCALES)('the shop’s balance in %s', (locale) => {
+  const balance = (relics: number, onBack?: () => void) => {
+    const { container } = render(
+      <DialogStack>
+        <Shop
+          progress={{ ...progress, relics }}
+          theme={theme}
+          s={stringsFor(locale)}
+          onProgress={() => {}}
+          onTerm={() => {}}
+          onBack={onBack}
+        />
+      </DialogStack>,
+    );
+    return container.querySelector(
+      `${onBack === undefined ? '.shop-head' : '.note'} span[aria-hidden="true"]`,
+    )?.textContent;
+  };
+
+  it.each([
+    ['on the end screen', undefined],
+    ['as a panel', () => {}],
+  ])('is written the language’s way %s', (_where, onBack) => {
+    expect(balance(16900, onBack)).toBe(locale === 'en' ? '16900' : `16${NNBSP}900`);
+    cleanup();
+    expect(balance(1204, onBack)).toBe('1204');
+  });
+});
 
 describe.each(LOCALES)('the shop’s buttons in %s', (locale) => {
   const s = stringsFor(locale);

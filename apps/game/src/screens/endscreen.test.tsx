@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { pickLocale } from '@content/locale';
+import { LOCALES, pickLocale } from '@content/locale';
 import { EMPTY_PROGRESS } from '@meta/progress';
 import { newWorld } from '@meta/world';
-import { stringsFor } from '@text/index';
+import { NNBSP, stringsFor } from '@text/index';
 import { resolveTheme } from '@theme/index';
 import { createSession } from '../shell/store';
 import { walk } from '../shell/walk';
@@ -66,6 +66,49 @@ describe('the tutorial a daily link sent the player to', () => {
     expect(container.querySelector('[data-action="back-to-daily"]')).toBeNull();
     expect(container.querySelector('[data-hud="banked"]')).not.toBeNull();
     expect(container.querySelector('[data-end="shop"]')).not.toBeNull();
+  });
+});
+
+/**
+ * THE SCORE FOR THE EYE IS WRITTEN LIKE THE SCORE FOR THE EAR (2026-12-28): the
+ * digits read `16900` beside a hidden heading that said « 16 900 points ».
+ */
+describe.each(LOCALES)('a large number on the end screen, in %s', (locale) => {
+  const words = stringsFor(locale);
+  const show = (points: number) => {
+    const session = createSession({ seed: 7, theme, strings: words });
+    walk(session, 12);
+    const { container } = render(
+      <EndScreen
+        hud={{ ...session.get().hud, points, placements: points }}
+        harvests={[]}
+        s={words}
+        theme={theme}
+        progress={EMPTY_PROGRESS}
+        onNewRun={() => {}}
+        onTerm={() => {}}
+        onProgress={() => {}}
+        onMore={() => {}}
+        onShare={() => Promise.resolve('copied')}
+        goals={[]}
+        onWalk={() => {}}
+        onMainMenu={() => {}}
+      />,
+    );
+    return [
+      container.querySelector('.end-score [aria-hidden="true"]')?.textContent,
+      // PLACEMENTS, the grid's second cell.
+      container.querySelectorAll('.facts .fact-value')[1]?.textContent,
+    ];
+  };
+
+  it('groups from five digits in French and never in English', () => {
+    const written = locale === 'en' ? '16900' : `16${NNBSP}900`;
+    expect(show(16900)).toEqual([written, written]);
+  });
+
+  it('leaves four digits closed', () => {
+    expect(show(1204)).toEqual(['1204', '1204']);
   });
 });
 

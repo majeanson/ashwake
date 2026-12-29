@@ -3253,8 +3253,10 @@ a:visited {
   display: grid;
   /* 11rem, not 9 (2026-10-16): at 0.8rem with the label's tracking, VOISINES
      PAREILLES and TAILLE DE LA POCHE are wider than 9rem and wrapped; at the
-     column's full measure the bar still keeps a third of the row. */
-  grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr) 3rem;
+     column's full measure the bar still keeps a third of the row. The figure's
+     column is 3rem and grows only for one that needs it: `116 900` was a pixel
+     wider (2026-12-28). */
+  grid-template-columns: minmax(6rem, 12rem) minmax(0, 1fr) minmax(3rem, max-content);
   align-items: center;
   gap: calc(var(--gap) / 2);
 }

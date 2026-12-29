@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { NNBSP } from '../packages/core/src/text/format';
 import { begin, openMore, pastTheFilm, watchErrors } from './helpers';
 
 /**
@@ -178,14 +179,17 @@ test('a finished run banks, and the end screen spends it', async ({ page }) => {
    */
   const rows = end.locator('.payout-row');
   expect(await rows.count()).toBeGreaterThanOrEqual(4);
+  // French groups from five digits up. The separator alone comes out, so any
+  // other stray character is still a NaN and still fails.
+  const read = (text: string | undefined) => Number(text?.replaceAll(NNBSP, ''));
   const values = await rows.locator('dd').allInnerTexts();
-  const total = Number(values.at(-1));
-  const parts = values.slice(0, -1).reduce((n, v) => n + Number(v.replace('+', '')), 0);
+  const total = read(values.at(-1));
+  const parts = values.slice(0, -1).reduce((n, v) => n + read(v.replace('+', '')), 0);
   expect(parts, 'the payout rows must sum to the total they stand under').toBe(total);
   // The DIGITS, not the heading: `.end-score` is an `h1` since 2026-09-02 and
   // carries a visually-hidden sentence beside the number, because "heading
   // level 1, 4210" is a landmark that names nothing.
-  expect(total).toBe(Number(await end.locator('.end-score [aria-hidden="true"]').innerText()));
+  expect(total).toBe(read(await end.locator('.end-score [aria-hidden="true"]').innerText()));
 
   // The shop is on the end screen because that is where the relics were
   // earned. At least one upgrade row, whether or not it is affordable.

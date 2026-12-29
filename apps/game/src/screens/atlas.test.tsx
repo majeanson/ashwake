@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { GOALS } from '@content/goals';
-import { pickLocale } from '@content/locale';
+import { LOCALES, pickLocale } from '@content/locale';
 import { PERKS } from '@meta/progress';
 import { newWorld, UNLOCKS, type WorldMemory } from '@meta/world';
-import { stringsFor } from '@text/index';
+import { NNBSP, stringsFor } from '@text/index';
 import { Atlas } from './Atlas';
 
 /**
@@ -53,6 +53,25 @@ describe('the atlas fractions', () => {
   it('says nothing is unlocked on a world with no shrine woken', () => {
     render(<Atlas world={world()} s={s} />);
     expect(screen.queryByText(new RegExp(s.ui.atlasUnlocked))).toBeNull();
+  });
+});
+
+/** A count is grouped; a fraction and a share are words already (2026-12-28). */
+describe.each(LOCALES)('the atlas numbers, in %s', (locale) => {
+  const s = stringsFor(locale);
+  const cells = (bestPoints: number) => {
+    const { container } = render(<Atlas world={world({ bestPoints })} s={s} />);
+    return [...container.querySelectorAll('.fact-value')].map((el) => el.textContent);
+  };
+
+  it('writes a large best score the language’s way, and leaves the strings alone', () => {
+    const seen = cells(16900);
+    expect(seen[1]).toBe(locale === 'en' ? '16900' : `16${NNBSP}900`);
+    expect(seen.slice(-2)).toEqual([`0/${UNLOCKS.length}`, `0/${PERKS.length}`]);
+  });
+
+  it('leaves four digits closed', () => {
+    expect(cells(1204)[1]).toBe('1204');
   });
 });
 

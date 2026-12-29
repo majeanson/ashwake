@@ -13,6 +13,7 @@ import {
 import type { Theme } from '@theme/tokens';
 import { Icon } from '../ui/Icon';
 import { perkRows } from '@view/tips';
+import { fmtInt } from '@text/index';
 import type { Strings } from '@text/Strings';
 import { Fold } from '../ui/Fold';
 import { Panel } from '../ui/Panel';
@@ -69,13 +70,14 @@ export function Shop({ progress, theme, s, onProgress, onTerm, onBack }: ShopPro
         <h2 className="fact-label shop-head">
           <span>{s.ui.shop}</span>
           <span>
-            <Icon name="relic" /> <span aria-hidden="true">{progress.relics}</span>
+            <Icon name="relic" />{' '}
+            <span aria-hidden="true">{fmtInt(progress.relics, s.locale)}</span>
             <span className="visually-hidden">{s.ui.relicsHeld(progress.relics)}</span>
           </span>
         </h2>
       ) : (
         <p className="note">
-          <Icon name="relic" /> <span aria-hidden="true">{progress.relics}</span>
+          <Icon name="relic" /> <span aria-hidden="true">{fmtInt(progress.relics, s.locale)}</span>
           <span className="visually-hidden">{s.ui.relicsHeld(progress.relics)}</span>
         </p>
       )}

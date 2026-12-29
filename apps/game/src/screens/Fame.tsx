@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ordinal } from '@text/index';
+import { fmtInt, ordinal } from '@text/index';
 import type { Strings } from '@text/Strings';
 import { CONCEPT_ICON } from '@theme/icons';
 import {
@@ -175,6 +175,7 @@ export function Fame({
       {on === 'totals' && (
         <>
           <FactGrid
+            locale={s.locale}
             facts={[
               { label: s.ui.atlasRuns, value: runs.length },
               { label: s.ui.stats.points, value: book?.bestPoints ?? 0 },
@@ -312,12 +313,13 @@ function Row({
    * `arc` is '' on a run that never popped, so empty parts are dropped before
    * the join: no kind is left with a doubled or a dangling `·`.
    */
+  const score = fmtInt(entry.score, s.locale);
   const parts =
     entry.kind === 'daily'
-      ? [s.ui.daily, dayOf(entry.date), ordinal(entry.try, s.locale), `${entry.score}`, entry.arc]
+      ? [s.ui.daily, dayOf(entry.date), ordinal(entry.try, s.locale), score, entry.arc]
       : entry.kind === 'shared'
-        ? [s.ui.fame.shared(entry.seed), `${entry.score}`, entry.arc, when]
-        : [`${entry.score}`, entry.arc, when];
+        ? [s.ui.fame.shared(entry.seed), score, entry.arc, when]
+        : [score, entry.arc, when];
   const summary = parts.filter((part) => part !== '').join(' · ');
   /*
    * AND A RUN'S MARKS, like Ashwake 1 (Marc, 2026-09-24: "show them like
@@ -394,6 +396,7 @@ function Row({
             moment, what it claimed, what it carried out.
           */}
           <FactGrid
+            locale={s.locale}
             facts={[
               { label: s.ui.stats.points, value: entry.score },
               { label: s.ui.atlasFarthest, value: entry.reach },
