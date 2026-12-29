@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { buildBackup, decodeBackup, describeBackup, encodeBackup, type Backup } from '@meta/backup';
 import type { Strings } from '@text/Strings';
 import { Confirming } from '../ui/Confirming';
@@ -33,6 +33,11 @@ import { isEphemeral, readAll } from '../shell/storage';
  * nothing at the moment it is confirmed. `meta/backup.ts`'s own header calls a
  * backup that silently restores nothing worse than no backup at all; this
  * screen is where that is either true or a lie.
+ *
+ * **And BACK UP hands over a FILE, so RESTORE takes one** (2026-12-28). The
+ * paste box was the only way back in, which asked a phone to open a `.json` and
+ * copy all of it. A chosen file goes through the same parse, the same sentence
+ * and the same two taps as a paste; choosing it restores nothing.
  */
 
 type DeviceProps = {
@@ -49,7 +54,20 @@ type DeviceProps = {
 export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
   const [pasted, setPasted] = useState('');
   const [note, setNote] = useState<string | null>(null);
-  const parsed = useMemo(() => decodeBackup(pasted.trim() === '' ? null : pasted), [pasted]);
+  /**
+   * What the chosen file turned out to be, or null when no file is chosen.
+   *
+   * Its text is not kept, and never put in the paste box: a backup can hold
+   * pictures, and a textarea is a poor place for a megabyte. One source at a
+   * time, so this and `pasted` are never both filled.
+   */
+  const [chosen, setChosen] = useState<{ readonly backup: Backup | null } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  /** Counts choices and pastes, so a slow read cannot land over a newer one. */
+  const turn = useRef(0);
+  const typed = useMemo(() => decodeBackup(pasted.trim() === '' ? null : pasted), [pasted]);
+  const parsed = chosen === null ? typed : chosen.backup;
+  const refused = chosen === null ? s.backup.refused : s.backup.refusedFile;
 
   /**
    * One live region, present from the first render and filled later.
@@ -60,10 +78,10 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
    */
   const said =
     note ??
-    (pasted.trim() === ''
+    (chosen === null && pasted.trim() === ''
       ? ''
       : parsed === null
-        ? s.backup.refused
+        ? refused
         : parsed.legacy
           ? `${describeBackup(parsed, s)} · ${s.backup.fromV1}`
           : describeBackup(parsed, s));
@@ -78,6 +96,25 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
     // "saved" goes too, or it would read as the answer to this attempt.
     if (how === 'cancelled') setNote(null);
     else setNote(how === 'failed' ? s.backup.failed : s.backup.saved(how));
+  };
+
+  const choose = async (file: File): Promise<void> => {
+    turn.current += 1;
+    const mine = turn.current;
+    // Emptied before the read, not after: RESTORE must not still hold the last
+    // choice while this one is on its way.
+    setPasted('');
+    setChosen(null);
+    setNote(null);
+    let backup: Backup | null = null;
+    try {
+      backup = decodeBackup(await file.text());
+    } catch {
+      // Unreadable: moved, or a cloud file that never came. Refused below.
+    }
+    if (mine !== turn.current) return;
+    setChosen({ backup });
+    setNote(null);
   };
 
   return (
@@ -113,7 +150,7 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
               onConfirm={() => {
                 // Nothing to restore is not a silent no-op: the region says why.
                 if (parsed === null) {
-                  setNote(s.backup.refused);
+                  setNote(refused);
                   return;
                 }
                 // Replace, never merge (Ashwake 1's ruling): a merged backup is
@@ -132,11 +169,35 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
               placeholder={s.backup.paste}
               spellCheck={false}
               onChange={(event) => {
+                turn.current += 1;
+                setChosen(null);
                 setPasted(event.target.value);
                 setNote(null);
               }}
             />
           </label>
+          <button type="button" className="choose-file" onClick={() => picker.current?.click()}>
+            {s.backup.chooseFile}
+          </button>
+          {/*
+            No `accept`, on purpose. A phone's picker greys out what does not
+            match it, and a `.json` that came back through a mail or a cloud
+            folder is often typed as plain bytes. `decodeBackup` does the
+            refusing, and the region below says so.
+          */}
+          <input
+            ref={picker}
+            type="file"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              // Emptied so the same file can be chosen again: a picker handed
+              // the value it already has fires no change.
+              event.target.value = '';
+              // No file is a picker that was cancelled, and changes nothing.
+              if (file !== undefined) void choose(file);
+            }}
+          />
           <p className="note" role="status">
             {said}
           </p>

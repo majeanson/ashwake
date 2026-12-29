@@ -774,7 +774,8 @@ button[disabled] {
  * children's boxes, and every row in here is meant to read from the same left
  * edge whether or not it has an icon.
  */
-.panel-menu button {
+.panel-menu button,
+.choose-file {
   display: flex;
   align-items: center;
   justify-content: flex-start;

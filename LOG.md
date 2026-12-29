@@ -12329,3 +12329,29 @@ opened? Unattended (DevHub). **Answer:** a daily's did not; it does now.
    lines at 320 and two at 390, no `·` alone on a line, nothing past the caret.
    `e2e/menus.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e suite,
    and a phone.
+
+### Session 169 — RESTORE takes the file BACK UP made (2026-12-28)
+
+**Question:** can a player put a backup back with the thing BACK UP gave them?
+Unattended (DevHub). **Answer:** not without opening the file and copying all of
+it; they can choose the file now.
+
+1. _The fault._ `handOff` shares or downloads `ashwake-backup-<date>.json`, the
+   clipboard being its last rung, and RESTORE read only a paste box.
+2. _The change._ A button under the paste box opens the system picker. The file
+   goes through `decodeBackup` and fills what a paste fills: the same sentence,
+   the same two taps. One source at a time, the last of two files wins, and the
+   earlier choice is dropped before the new file is read. No `accept`: phones
+   grey out `.json` files their provider typed as plain bytes, so the decoder
+   refuses instead.
+3. _The words, for Marc to read._ The button, « CHOISIR LE FICHIER »; the
+   refusal, « Ce fichier n’est pas une sauvegarde d’Ashwake. ». In English,
+   "CHOOSE THE FILE" and "That file is not an Ashwake backup."
+4. _What did not move._ The backup's format, the storage keys, `handOff`, RESET
+   ALL, the paste path, and the screen of a device with no storage.
+5. _Proof._ `screens/device.test.tsx`, in both languages, every new case seen to
+   fail on the old screen. On Chromium, by a probe that was not kept: at 320 and
+   390 px in English, reached by Tab with its ring, 50 px tall, Enter opens the
+   picker, a good file is described and a wrong one refused. `e2e/restore.spec.ts`
+   on Chromium. The picker was not tried on a real phone. Not run: WebKit, and
+   the rest of the e2e suite.

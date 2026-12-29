@@ -108,6 +108,11 @@ Small since: **2026-12-27 — a daily's row says its score and its arc**, after
 the date and the try, and a run that never popped leaves no stray `·` on any row
 (`LOG.md` Session 168). Not yet seen on a phone.
 
+Small since: **2026-12-28 — RESTORE takes the file BACK UP made**: a button under
+the paste box opens the file picker, and the file is described and restored by
+the same two taps as a paste (`LOG.md` Session 169). The picker has not been
+tried on a real phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

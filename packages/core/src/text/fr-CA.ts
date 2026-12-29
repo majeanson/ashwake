@@ -859,7 +859,9 @@ Rien de neuf dedans. Une trouvaille ne donne que ce que tu ne portes pas déjà,
     fromV1: 'Vient d’Ashwake 1. Ces mondes seront transportés ici.',
     refused:
       'Ce n’est pas une sauvegarde d’Ashwake. Colle le texte au complet, de la première accolade à la dernière.',
+    refusedFile: 'Ce fichier n’est pas une sauvegarde d’Ashwake.',
     paste: 'Colle une sauvegarde ici',
+    chooseFile: 'CHOISIR LE FICHIER',
     saved: (how) =>
       how === 'shared'
         ? 'Sauvegarde envoyée au menu de partage.'

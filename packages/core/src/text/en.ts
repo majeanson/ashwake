@@ -836,7 +836,9 @@ Nothing new inside. A find grants only what you do not already carry, and only o
     fromV1: 'From Ashwake 1. These worlds will be carried across.',
     refused:
       'That is not an Ashwake backup. Paste the whole thing, from the first brace to the last.',
+    refusedFile: 'That file is not an Ashwake backup.',
     paste: 'Paste a backup here',
+    chooseFile: 'CHOOSE THE FILE',
     saved: (how) =>
       how === 'shared'
         ? 'Backup handed to the share sheet.'

@@ -851,7 +851,11 @@ export type Strings = {
     /** Why a pasted thing was refused — the module's own rule is that a
      *  backup which silently does nothing is worse than no backup at all. */
     readonly refused: string;
+    /** The same refusal for a chosen FILE, which has no braces to paste between. */
+    readonly refusedFile: string;
     readonly paste: string;
+    /** The button that opens the phone's own file picker. */
+    readonly chooseFile: string;
     readonly saved: (how: 'shared' | 'downloaded' | 'copied') => string;
     readonly failed: string;
   };
