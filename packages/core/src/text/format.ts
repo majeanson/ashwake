@@ -51,6 +51,13 @@ export function fmt1(n: number, locale: Locale): string {
   return `${fmtInt(whole, locale)}${locale === 'en' ? '.' : ','}${tenths}`;
 }
 
+/** A setting on a dial, always to two places so its width holds still while the
+ *  thumb moves: `1.50` in English, `1,50` in Québec French. */
+export function fmt2(n: number, locale: Locale): string {
+  const plain = n.toFixed(2);
+  return locale === 'en' ? plain : plain.replace('.', ',');
+}
+
 /**
  * A percentage from a fraction. `decimals` is how many places to keep once
  * the number is under ten — the rarity odds print `1.2%` and `6%`, and the

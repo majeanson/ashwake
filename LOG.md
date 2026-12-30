@@ -12413,3 +12413,22 @@ with a full report; they can now.
    on the old code; the 844x390 case, the repeat and the vanished opener passed
    on it and are guards. Not run: the rest of the e2e suite, and a phone, so the
    insets have not been seen with a real notch.
+
+### Session 172 — the sharpness dial writes its number in French (2026-12-30)
+
+**Question:** does the last decimal a screen writes by hand follow the language?
+Unattended (DevHub). **Answer:** it does now.
+
+1. _The fault._ SETTINGS printed `1.50×` in both languages, and the slider told a
+   screen reader the bare `1.5`.
+2. _The words, for Marc to read._ NETTETÉ now says « 1,50× ». English still says
+   `1.50×`, to the character. It is `ui.sharpness.value` in the catalogue, over a
+   new `fmt2` beside `fmt1`, and the slider's `aria-valuetext` is the same words.
+3. _What did not move, and is Marc's._ The stat row and the POP button still
+   print raw digits. The request for this session included them unless this log
+   gave a reason, and Session 170 §4 does: their widths are tuned to digit count
+   and that screen is under Marc's review. A yes from him is all they wait for.
+4. _Proof._ `screens/settings.test.tsx`, in both languages, at 1.5 and 3, seen to
+   fail on the old screen, and `text.test.ts`. No snapshot moved.
+   `e2e/hud.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e suite, and
+   a phone.

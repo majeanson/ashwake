@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LOCALES, pickLocale } from '@content/locale';
 import { STRINGS_EN } from './en';
 import { STRINGS_FR } from './fr-CA';
-import { fmt1, fmtInt, fmtPct, NNBSP, ordinal } from './format';
+import { fmt1, fmt2, fmtInt, fmtPct, NNBSP, ordinal } from './format';
 import { stringsFor } from './index';
 import type { Strings } from './Strings';
 import { SETTLEMENT } from '@theme/themes/settlement';
@@ -396,6 +396,11 @@ describe('the formats', () => {
     expect(fmt1(2.8, 'fr-CA')).toBe('2,8');
     expect(fmt1(3, 'fr-CA')).toBe('3');
     expect(fmt1(12345.6, 'fr-CA')).toBe(`12${NNBSP}345,6`);
+  });
+
+  it('writes a dial’s setting to two places, each language’s way', () => {
+    expect([1, 1.5, 2.25].map((n) => fmt2(n, 'en'))).toEqual(['1.00', '1.50', '2.25']);
+    expect([1, 1.5, 2.25].map((n) => fmt2(n, 'fr-CA'))).toEqual(['1,00', '1,50', '2,25']);
   });
 
   it('counts retries each language’s way', () => {

@@ -1153,9 +1153,13 @@ export type Strings = {
      * It lived on the board beside the camera button until 2026-09-08 — *"put
      * netteté button into settings"* — because it is a dial you set once for a
      * phone, not a thing you do while playing.
+     *
+     * `value` is the number beside the slider, and what the slider tells a
+     * screen reader.
      */
     readonly sharpness: {
       readonly label: string;
+      readonly value: (scale: number) => string;
       readonly note: string;
     };
     /**

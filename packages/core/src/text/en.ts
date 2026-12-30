@@ -1,5 +1,5 @@
 import { PERK_DIALS, UPGRADE_STEPS } from '@content/goals';
-import { fmt1, fmtPct, ordinal, plural, unsplit } from './format';
+import { fmt1, fmt2, fmtPct, ordinal, plural, unsplit } from './format';
 import type { Strings } from './Strings';
 
 /**
@@ -945,6 +945,7 @@ Nothing new inside. A find grants only what you do not already carry, and only o
     camera: { flat: 'FLAT', home: 'DEFAULT', mine: 'MY VIEW' },
     sharpness: {
       label: 'SHARPNESS',
+      value: (scale) => `${fmt2(scale, 'en')}×`,
       note: 'How much of the screen the board actually draws. Higher looks crisper and uses more battery.',
     },
     board: {

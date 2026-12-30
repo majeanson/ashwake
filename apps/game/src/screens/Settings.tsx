@@ -229,13 +229,14 @@ export function Settings({
                   type="range"
                   data-action="sharpness-slider"
                   aria-label={s.ui.sharpness.label}
+                  aria-valuetext={s.ui.sharpness.value(renderScale)}
                   min={MIN_RENDER_SCALE}
                   max={maxRenderScale}
                   step={0.25}
                   value={renderScale}
                   onChange={(e) => onRenderScale(Number(e.target.value))}
                 />
-                <span className="sharpness-value">{renderScale.toFixed(2)}×</span>
+                <span className="sharpness-value">{s.ui.sharpness.value(renderScale)}</span>
               </div>
               <p className="note">{s.ui.sharpness.note}</p>
             </section>
