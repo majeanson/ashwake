@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bootStrings } from '../shell/locale';
 import { showBoardLost, showFailure } from '../shell/failure';
 
@@ -84,5 +84,70 @@ describe('a board that lost its context for good', () => {
     showFailure(s, new Error('Cannot read properties of null'), () => undefined);
     expect(sentence()).toBe(s.ui.crash.broke);
     expect(buttons()).toContain('continue');
+  });
+});
+
+/*
+ * WHERE THE KEYS GO (2026-12-30).
+ *
+ * The board takes its keys on the WINDOW, so a keyboard left where it was went
+ * on playing the run behind the panel. Focus alone would not have stopped it:
+ * the panel is no kind of control, so `takesKey` hands the board its Enter.
+ */
+describe('a keyboard, when the panel comes up', () => {
+  const find = (which: string): HTMLButtonElement | null =>
+    panel()?.querySelector<HTMLButtonElement>(`[data-crash='${which}']`) ?? null;
+
+  let opener: HTMLButtonElement;
+  beforeEach(() => {
+    withWebgl();
+    opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+  });
+  afterEach(() => opener.remove());
+
+  it('is moved into the panel', () => {
+    showFailure(s, new Error('one'), () => undefined);
+    expect(document.activeElement).toBe(panel());
+  });
+
+  it('is not moved again when a repeat only updates the count', () => {
+    showFailure(s, new Error('one'), () => undefined);
+    find('reload')?.focus();
+    showFailure(s, new Error('two'), () => undefined);
+    expect(panel()?.querySelector('#boot-failure-detail')?.textContent).toContain('two');
+    expect(document.activeElement, 'a repeat took the focus back').toBe(find('reload'));
+  });
+
+  it('goes back where it was after CONTINUE', () => {
+    const onContinue = vi.fn();
+    showFailure(s, new Error('one'), onContinue);
+    find('continue')?.focus();
+    find('continue')?.click();
+    expect(panel()).toBeNull();
+    expect(onContinue).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('goes nowhere after CONTINUE when what had it is gone', () => {
+    const onContinue = vi.fn();
+    showFailure(s, new Error('one'), onContinue);
+    opener.remove();
+    find('continue')?.click();
+    expect(panel()).toBeNull();
+    expect(onContinue).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('does not play the game behind the panel', () => {
+    const onKey = vi.fn();
+    window.addEventListener('keydown', onKey);
+    showFailure(s, new Error('one'), () => undefined);
+    const key = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    find('reload')?.dispatchEvent(key);
+    window.removeEventListener('keydown', onKey);
+    expect(onKey, 'the board heard a key pressed on the panel').not.toHaveBeenCalled();
+    expect(key.defaultPrevented, 'the panel ate the keys that scroll and press').toBe(false);
   });
 });

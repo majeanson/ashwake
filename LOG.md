@@ -12386,3 +12386,30 @@ screens do now, and the board's own two controls still do not.
    not kept: nothing past its box up to seven digits. `e2e/menus.spec.ts` on
    Chromium; its ledger check strips the French separator and nothing else. Not
    run: WebKit, the rest of the e2e suite, and a phone.
+
+### Session 171 — the failure panel can be read to both ends (2026-12-30)
+
+**Question:** on a small phone, can a player reach every line and every button
+of the crash panel? Unattended (DevHub). **Answer:** not at 320x568 in French
+with a full report; they can now.
+
+1. _The fault._ Measured on Chromium with a 700-character report and all four
+   buttons. At 320x568 the first line started 55 px above the screen, COPIER LE
+   RAPPORT was wholly below it, and nothing scrolled. At 844x390 it did not
+   reproduce: everything fit, but only by using up the panel's own padding.
+2. _The change._ The panel scrolls, and one column inside it carries the
+   padding and the safe-area insets. Auto margins centre it, because
+   `justify-content:center` puts the top of a tall column out of reach.
+3. _The keys._ The panel takes the focus when it is created, not on a repeat,
+   and CONTINUE gives it back if what had it is still there. Focus alone was not
+   enough: the board listens on the window, so Enter would still have placed a
+   tile behind the panel. A key pressed on the panel stays on it now.
+4. _What did not move._ The words, the four classes, the buttons and their
+   order, `role="alert"`. At 390x844 with a short report every box is where it
+   was, to the pixel. At 844x390 with a full one, the last row now ends 8 px
+   past the fold and scrolls in, because the padding is kept.
+5. _Proof._ `ui/failurePanel.test.tsx` and `e2e/failure.spec.ts` on Chromium and
+   WebKit. The 320x568 case and three of the five focus cases were seen to fail
+   on the old code; the 844x390 case, the repeat and the vanished opener passed
+   on it and are guards. Not run: the rest of the e2e suite, and a phone, so the
+   insets have not been seen with a real notch.

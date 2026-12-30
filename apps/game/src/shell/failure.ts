@@ -245,18 +245,40 @@ export function showFailure(s: Strings, error?: unknown, onContinue?: () => void
     return;
   }
 
+  // What had the keys, so CONTINUE can give them back.
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
   const panel = document.createElement('div');
   panel.id = 'boot-failure';
   panel.setAttribute('role', 'alert');
+  // Focusable by us and not by Tab, so the keys can be brought here below.
+  panel.tabIndex = -1;
+  // The panel is the scroller and `inner` is the column: the page behind never
+  // scrolls, and at 320x568 a French report is taller than the phone.
   panel.style.cssText =
-    'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;gap:12px;' +
-    'align-items:center;justify-content:center;' +
+    'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;' +
+    'overflow-y:auto;overscroll-behavior:contain;outline:none;' +
     // The fallback is the DEFAULT direction's ground, like `index.html`'s
     // pre-JS paint and the manifest — this said torchlit's, which is the
     // colour every literal in this project said before 2026-09-02.
     'background:color-mix(in srgb, var(--bg, #14100c) 94%, transparent);' +
     'color:var(--ink, #e6e9f0);' +
-    'font-family:var(--font-body, system-ui, sans-serif);padding:24px;text-align:center;';
+    'font-family:var(--font-body, system-ui, sans-serif);text-align:center;';
+
+  // Centred by its AUTO MARGINS, never by `justify-content:center`: those stop
+  // at zero when the column is too tall, where centring pushes the first line
+  // above the top, which no scroll can reach.
+  const inner = document.createElement('div');
+  inner.style.cssText =
+    'margin:auto 0;flex:none;width:100%;box-sizing:border-box;' +
+    'display:flex;flex-direction:column;gap:12px;align-items:center;' +
+    'padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) ' +
+    'calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));';
+
+  // The board and the open panels listen for keys on the window and the
+  // document, and the board takes any that no control claims. Without this the
+  // arrows would walk its marker, and Enter place a tile, behind the panel.
+  panel.addEventListener('keydown', (event) => event.stopPropagation());
 
   /*
    * WHICH TROUBLE THIS IS, asked once and answered for both the sentence and
@@ -300,6 +322,8 @@ export function showFailure(s: Strings, error?: unknown, onContinue?: () => void
   const go = button(s.ui.crash.continue, () => {
     panel.remove();
     onContinue?.();
+    // A no-op on anything that can no longer take it (disabled, inert).
+    if (opener?.isConnected === true) opener.focus({ preventScroll: true });
   });
   go.dataset['crash'] = 'continue';
   const reload = button(s.ui.crash.reload, () => location.reload());
@@ -374,8 +398,11 @@ export function showFailure(s: Strings, error?: unknown, onContinue?: () => void
   else if (trouble === 'stale-chunk' || trouble === 'board-lost') row.append(reload, send, copy);
   else row.append(go, reload, send, copy);
 
-  panel.replaceChildren(words, count, shown, row);
+  inner.append(words, count, shown, row);
+  panel.append(inner);
   document.body.appendChild(panel);
+  // Once, here: a repeat returns above and leaves the focus where it is.
+  panel.focus({ preventScroll: true });
 }
 
 function button(label: string, onClick: () => void): HTMLButtonElement {

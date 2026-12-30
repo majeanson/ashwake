@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { begin } from './helpers';
 
 /**
@@ -97,3 +97,71 @@ test('a bundle that never arrived does not blame the browser', async ({ page }) 
   // French and read by people who do not read it.
   expect(said).toContain('could not load');
 });
+
+/**
+ * AND THE PANEL CAN BE READ WHEN IT IS TALLER THAN THE PHONE (2026-12-30).
+ *
+ * It was centred with no scroll of its own, over a page that never scrolls. At
+ * 320x568 in French a full report put the first line above the top of the
+ * screen and COPIER LE RAPPORT below the bottom, with no way to either.
+ *
+ * Scrolled with the WHEEL and not `scrollIntoView`, which can move a box a
+ * player cannot. Nothing here presses SEND: a test never sends a real report.
+ */
+const CHUNK = 'https://ashwake.marcportal.com/assets/Board-D3f9aQ2x.js';
+const STACK = [
+  "TypeError: Cannot read properties of undefined (reading 'neighbours')",
+  ...['reconcileChildFibers', 'performUnitOfWork', 'workLoopSync', 'renderRootSync'].map(
+    (name) => `at Object.${name} (${CHUNK}?v=${'20261230'.repeat(12)}:12:48213)`,
+  ),
+]
+  .join('\n')
+  .slice(0, 700);
+
+async function wheelIntoView(page: Page, target: Locator, name: string): Promise<void> {
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  await page.mouse.move(width / 2, height / 2);
+  await expect(async () => {
+    const box = await target.boundingBox();
+    if (box === null) throw new Error(`${name} has no box`);
+    const inside =
+      box.y >= 0 && box.y + box.height <= height && box.x >= 0 && box.x + box.width <= width;
+    if (!inside) await page.mouse.wheel(0, box.y + box.height / 2 - height / 2);
+    expect(inside, `${name} is out of reach: y ${box.y}, height ${box.height}`).toBe(true);
+  }).toPass({ timeout: 5000, intervals: [100] });
+}
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 844, height: 390 },
+]) {
+  test.describe(`a long report at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, locale: 'fr-CA' });
+
+    test('can be read and answered from end to end', async ({ page }) => {
+      await page.goto('/?seed=7&taught=1');
+      await begin(page);
+      // An ordinary crash rather than a lost board: it is the class with all
+      // four buttons, so it is the tallest panel there is.
+      await page.evaluate(() => {
+        setTimeout(() => {
+          throw new Error('a crash made by the test');
+        });
+      });
+      const panel = page.locator('#boot-failure');
+      await expect(panel).toBeVisible();
+      expect(STACK).toHaveLength(700);
+      await page.locator('#boot-failure-detail').evaluate((el, text) => {
+        el.textContent = text;
+      }, STACK);
+
+      const buttons = panel.locator('[data-crash]');
+      await expect(buttons).toHaveCount(4);
+      for (const button of await buttons.all())
+        await wheelIntoView(page, button, await button.innerText());
+      // Last, so the way back UP is walked too: the top is the end that a
+      // centred scroller loses.
+      await wheelIntoView(page, panel.locator('p').first(), 'the sentence');
+    });
+  });
+}
