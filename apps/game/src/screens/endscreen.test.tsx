@@ -112,6 +112,36 @@ describe.each(LOCALES)('a large number on the end screen, in %s', (locale) => {
   });
 });
 
+/** 20 to 39 unspent luck and no claim pays exactly one (`endingPayout`). */
+describe('a run that pays one relic', () => {
+  it('says so in the singular, in French', () => {
+    const words = stringsFor('fr-CA');
+    const session = createSession({ seed: 7, theme, strings: words });
+    walk(session, 12);
+    const { container } = render(
+      <EndScreen
+        hud={{ ...session.get().hud, relics: 1 }}
+        harvests={[]}
+        s={words}
+        theme={theme}
+        progress={EMPTY_PROGRESS}
+        onNewRun={() => {}}
+        onTerm={() => {}}
+        onProgress={() => {}}
+        onMore={() => {}}
+        onShare={() => Promise.resolve('copied')}
+        goals={[]}
+        onWalk={() => {}}
+        world={newWorld(7)}
+        onMainMenu={() => {}}
+      />,
+    );
+    expect(container.querySelector('[data-hud="banked"]')?.textContent?.trim()).toBe(
+      '1 relique mise de côté',
+    );
+  });
+});
+
 /**
  * AN ARMED ROW DOES NOT STAY ARMED (2026-12-27). The KEEP THIS BOARD picker
  * asks twice before it takes a played world, and it was a copy of `Confirming`

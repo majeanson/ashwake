@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CROSSING, GOALS } from '@content/goals';
 import { LOCALES, pickLocale } from '@content/locale';
 import { STRINGS_EN } from './en';
 import { STRINGS_FR } from './fr-CA';
@@ -448,6 +449,40 @@ describe('a world’s three numbers', () => {
   });
 });
 
+describe('a count of relics', () => {
+  // Zero is where the languages part: singular in French, plural in English.
+  it('is banked in the singular and the plural', () => {
+    expect([0, 1, 2, 16900].map(STRINGS_FR.ui.ending.relicsBanked)).toEqual([
+      '0 relique mise de côté',
+      '1 relique mise de côté',
+      '2 reliques mises de côté',
+      `16${NNBSP}900 reliques mises de côté`,
+    ]);
+    expect([0, 1, 2, 16900].map(STRINGS_EN.ui.ending.relicsBanked)).toEqual([
+      '0 relics banked',
+      '1 relic banked',
+      '2 relics banked',
+      '16900 relics banked',
+    ]);
+  });
+
+  it('describes a backup in the singular and the plural', () => {
+    const line = (s: Strings) => (relics: number) => s.backup.describe(3, relics, '2026-12-30');
+    expect([0, 1, 2, 16900].map(line(STRINGS_FR))).toEqual([
+      '3 mondes · 0 relique · 2026-12-30',
+      '3 mondes · 1 relique · 2026-12-30',
+      '3 mondes · 2 reliques · 2026-12-30',
+      `3 mondes · 16${NNBSP}900 reliques · 2026-12-30`,
+    ]);
+    expect([0, 1, 2, 16900].map(line(STRINGS_EN))).toEqual([
+      '3 worlds · 0 relics · 2026-12-30',
+      '3 worlds · 1 relic · 2026-12-30',
+      '3 worlds · 2 relics · 2026-12-30',
+      '3 worlds · 16900 relics · 2026-12-30',
+    ]);
+  });
+});
+
 describe('the shop’s buttons, said aloud', () => {
   it('name the perk or the upgrade in French', () => {
     expect(STRINGS_FR.ui.wearPerk('ENRACINÉ')).toBe('Porter ENRACINÉ');
@@ -654,6 +689,46 @@ describe('what the two catalogues owe each other', () => {
           `${path}: argument ${i} is pluralised in ${enBranches ? 'English' : 'French'} only`,
         ).toBe(enBranches);
       }
+    }
+  });
+
+  /**
+   * ONE RELIC, held absolutely (2026-12-30). The rule above compares the two
+   * languages, so `ui.ending.relicsBanked` and `backup.describe` passed it by
+   * being wrong in BOTH: neither branched, and neither is what it asks for.
+   *
+   * Relics only. Asked of every noun, it fires on dozens of sentences whose
+   * number is a dial or a run's length and is never 1. The relic sentences
+   * that are never handed a 1 are named here with the least the shipped
+   * numbers can give them, so a dial that falls to 1 fails this test. The
+   * shop's is copied by hand: `UPGRADES` is in meta/, which text/ may not read.
+   */
+  const LEAST_RELICS: Readonly<Record<string, number>> = {
+    goalMet: Math.min(...GOALS.map((g) => g.reward)),
+    'ui.buy': 20,
+    'view.hex.shrineCrossing': CROSSING.baseRelics,
+    'claim.shrineCrossing': CROSSING.baseRelics,
+    'claim.crossLabel': CROSSING.baseRelics,
+  };
+
+  it('never says 1 relics, in either language', () => {
+    const wrong: string[] = [];
+    for (const { path, fr, en } of bothFns) {
+      const args = callableWith(fr, en);
+      if (args === null) continue;
+      for (let i = 0; i < args.length; i++) {
+        if (typeof args[i] !== 'number') continue;
+        const one = [...args];
+        one[i] = 1;
+        for (const said of [String(fr(...one)), String(en(...one))]) {
+          if (/(?<!\d)1\s(?:relics|reliques)\b/i.test(said)) wrong.push(path);
+        }
+      }
+    }
+    // Both ways round: a sentence that learns its singular leaves the list.
+    expect([...new Set(wrong)].sort()).toEqual(Object.keys(LEAST_RELICS).sort());
+    for (const [path, least] of Object.entries(LEAST_RELICS)) {
+      expect(least, `${path}: can be handed a single relic now`).toBeGreaterThan(1);
     }
   });
 

@@ -832,7 +832,7 @@ Nothing new inside. A find grants only what you do not already carry, and only o
 
   backup: {
     describe: (worlds, relics, date) =>
-      `${worlds} world${plural(worlds, '', 's')} · ${relics} relics${date === null ? '' : ` · ${date}`}`,
+      `${worlds} world${plural(worlds, '', 's')} · ${relics} relic${plural(relics, '', 's')}${date === null ? '' : ` · ${date}`}`,
     fromV1: 'From Ashwake 1. These worlds will be carried across.',
     refused:
       'That is not an Ashwake backup. Paste the whole thing, from the first brace to the last.',
@@ -1037,7 +1037,7 @@ Nothing new inside. A find grants only what you do not already carry, and only o
       importInto: 'KEEP THIS BOARD AS ONE OF YOUR WORLDS:',
       importKeeps:
         'The ground you walked and the territories you claimed come with it. The score and the relics stay behind, and the shrines wake up.',
-      relicsBanked: (n) => `${n} relics banked`,
+      relicsBanked: (n) => `${n} relic${plural(n, '', 's')} banked`,
       firstRun:
         'Your first run is done, and your world remembers it. THE SHOP below spends relics, and what you buy comes with you into every run after this one.',
       tutorialDone: 'TUTORIAL DONE',

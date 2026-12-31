@@ -12456,3 +12456,32 @@ now.
    day, seen to fail on the old code with today's date in the kept run. That file
    and `e2e/links.spec.ts` on Chromium. Not run: a clock crossing midnight in a
    browser, WebKit, the rest of the e2e suite, and a phone.
+
+### Session 174 — one relic is one relic (2026-12-30)
+
+**Question:** does every sentence that counts relics know the singular?
+Unattended (DevHub). **Answer:** two did not; they do now.
+
+1. _The fault._ The end screen said « 1 reliques mises de côté », and a backup's
+   summary « 1 reliques », both in English too. One is a real payout: 20 to 39
+   unspent luck with no claim pays exactly 1 (`endingPayout`).
+2. _The words, for Marc to read._ « 1 relique mise de côté », « 2 reliques mises
+   de côté »; « 3 mondes · 1 relique · 2026-12-30 », and « 0 relique » there for
+   an empty purse. In English "1 relic banked", "1 relic", "0 relics". From 2 up
+   every sentence is the same to the character.
+3. _Why the plural rule missed them._ It compares the two languages, and both
+   were wrong together. A second rule in `text.test.ts` now asks for "1 relics"
+   outright, and on the old code it named these two and nothing unexpected.
+   Relics only: the same question over every noun fired on dozens of sentences,
+   mostly dials and run lengths that are never 1.
+4. _What was left, because it is never handed a 1._ `goalMet` (a goal pays 25 or
+   more), `ui.buy` (the cheapest level is 20), and the crossing's
+   `view.hex.shrineCrossing`, `claim.shrineCrossing` and `claim.crossLabel` (25
+   or more). The rule reads the goals' and the crossing's shipped numbers, so
+   one that falls to 1 fails it. The shop's 20 is copied by hand, because
+   `text/` may not import `meta/`.
+5. _What did not move._ Rewards, layout, rules, the `Strings` type. No catalogue
+   snapshot moved.
+6. _Proof._ `text.test.ts` at 0, 1, 2 and 16900 in both languages, and
+   `screens/endscreen.test.tsx` with one relic in French, all seen to fail on
+   the old code. Not run: the e2e suite, and a phone.
