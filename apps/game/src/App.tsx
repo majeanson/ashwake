@@ -3277,8 +3277,9 @@ function Game() {
   /* TODAY, re-read when the page comes back — `shell/platform#useToday`. */
   const today = useToday();
   /**
-   * Today's board, resumed or dealt fresh — and the difference is the whole
-   * reason this takes an argument (2026-09-09).
+   * A daily's board, resumed or dealt fresh — and the difference is the whole
+   * reason this takes an argument (2026-09-09). The day is the second one:
+   * today's, unless the caller is already on another.
    *
    * Two doors reach a daily and they want opposite things. The FRONT DOOR
    * should hand back the board you left half-played; **TRY AGAIN must not**,
@@ -3299,8 +3300,9 @@ function Game() {
    * phone.
    */
   const openDaily = useCallback(
-    // `on` is today's date except from the tutorial a daily link sent the
-    // player to, which goes back to the link's own day (2026-10-19).
+    // `on` is today's date except where the player is already on a day: the
+    // tutorial a daily link sent them to goes back to the link's own
+    // (2026-10-19), and `retryDaily` deals the one being played (2026-12-30).
     (resume: GameState | null, on: typeof today = today) => {
       enterRun(wiring, {
         daily: on,
@@ -3373,8 +3375,13 @@ function Game() {
     openDaily(readDailyRun(learnedFrom), learnedFrom);
   }, [learnedFrom, openDaily]);
 
-  /** TRY AGAIN, on a daily's ending: today's board, from the first tile. */
-  const retryDaily = useCallback(() => openDaily(null), [openDaily]);
+  /**
+   * TRY AGAIN on a daily's ending, and RESTART in the middle of one: the board
+   * of the daily BEING PLAYED, from the first tile. Not today's (2026-12-30):
+   * a `?daily=` link can be another day's, and a run begun before midnight
+   * outlives its date, and both were moved to a board nobody had asked for.
+   */
+  const retryDaily = useCallback(() => openDaily(null, daily ?? today), [openDaily, daily, today]);
 
   const enterWorld = useCallback(
     (next: Slot) => {
@@ -4497,7 +4504,7 @@ function Game() {
              *
              * Both halves are fixed and they are different fixes: the banking
              * effect flushes before it clears, and a RETRY no longer asks the
-             * disk at all (`openDaily(null)`). A comment that asserts an
+             * disk at all (`retryDaily`). A comment that asserts an
              * invariant is not the invariant — and this one stopped three
              * readers, including its author, from checking.
              */
@@ -4685,10 +4692,10 @@ function Game() {
            * wrote from his phone: *"we still cant restart a daily without us
            * getting back to our worlds."*
            *
-           * Two modes, two doors, and both already existed —
-           * `openDaily(null)` deals today's board fresh and had exactly one
-           * caller (TRY AGAIN, on the end screen), which is why a run in
-           * progress could not reach it.
+           * Two modes, two doors, and both already existed — `retryDaily`
+           * deals the board of the daily being played fresh, whatever its
+           * date, and had exactly one caller (TRY AGAIN, on the end screen),
+           * which is why a run in progress could not reach it.
            *
            * A shared board is the third mode and it is not offered this
            * control at all: see `canRestart` below.
@@ -4698,7 +4705,7 @@ function Game() {
             // open when RESTART was pressed (the manual, say), so hiding only
             // this panel would leave that screen standing on a run that had
             // just been thrown away.
-            if (daily !== null) openDaily(null);
+            if (daily !== null) retryDaily();
             else newRun();
             leaveMenus();
           }}

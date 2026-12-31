@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { begin, clearCards, openMore, placeOneTile, tilesLeft } from './helpers';
+import { begin, clearCards, openMore, pastTheFilm, placeOneTile, tilesLeft } from './helpers';
 
 /**
  * WHAT A DOOR OWES THE RUN IT IS LEAVING (2026-09-10).
@@ -128,4 +128,62 @@ test('RESTART deals today’s board again, and leaves you in the daily', async (
     await tilesLeft(page),
     'MORE ▸ DAILY did not resume the board RESTART dealt — so RESTART left the daily',
   ).toBe(fresh);
+});
+
+/**
+ * AND THE DAILY BEING PLAYED IS NOT ALWAYS TODAY'S (2026-12-30).
+ *
+ * TRY AGAIN and RESTART both dealt `today`, so a player on a shared
+ * `?daily=` link for another day, or one who started before midnight, was
+ * moved to today's board. The tests above could not see it: they enter by
+ * MORE ▸ DAILY, where the two dates are the same one. These enter by a link.
+ */
+const LINKED_DAY = '2026-08-26';
+
+/**
+ * Place one tile and read whose board the keeper then writes down. The kept
+ * run is dropped first, so what comes back can only be the run being played
+ * and never the one before it; and waited for, because the keeper debounces
+ * its writes by 400ms.
+ */
+async function dayBeingPlayed(page: Page): Promise<string> {
+  const key = 'ashwake.daily.run.v1';
+  await page.evaluate((k) => localStorage.removeItem(k), key);
+  await placeOneTile(page);
+  await page.waitForFunction((k) => localStorage.getItem(k) !== null, key);
+  const raw = await page.evaluate((k) => localStorage.getItem(k), key);
+  return (JSON.parse(raw ?? 'null') as { date: string }).date;
+}
+
+test('TRY AGAIN on another day’s daily deals that day again', async ({ page }) => {
+  await page.goto(`/?daily=${LINKED_DAY}&taught=1&end=1`);
+  await begin(page);
+  await pastTheFilm(page);
+  await page.locator('[data-action="retry"]').click();
+  await page.waitForTimeout(1400);
+  await clearCards(page);
+
+  expect(await dayBeingPlayed(page), 'TRY AGAIN moved the player to another day').toBe(LINKED_DAY);
+});
+
+test('RESTART in another day’s daily deals that day again', async ({ page }) => {
+  await page.goto(`/?daily=${LINKED_DAY}&taught=1`);
+  await begin(page);
+
+  const fresh = await tilesLeft(page);
+  expect(await dayBeingPlayed(page), 'the link did not open its own day').toBe(LINKED_DAY);
+  expect(await tilesLeft(page), 'the placement did not land').toBe(fresh - 1);
+
+  // Two taps, because it throws a live run away and arms first.
+  await openMore(page);
+  const restart = page
+    .locator('[data-panel="more"]')
+    .getByRole('button', { name: /RESTART|RECOMMENCER|START OVER|RECOMMENCER\?/ });
+  await restart.click();
+  await restart.click();
+  await page.waitForTimeout(1400);
+  await clearCards(page);
+
+  expect(await tilesLeft(page), 'RESTART did not deal a fresh board').toBe(fresh);
+  expect(await dayBeingPlayed(page), 'RESTART moved the player to another day').toBe(LINKED_DAY);
 });

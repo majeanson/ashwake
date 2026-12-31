@@ -121,8 +121,11 @@ the flag lived on the session instead.
 daily, one or the other)"_). MORE's RESTART called `newRun` unconditionally,
 and `newRun` LEAVES the daily by design — so the one control that says "start
 this over" took a daily player into their own world. It now branches on
-`daily`: `openDaily(null)` deals today's board fresh, `newRun` starts the next
-expedition in this world. No new row above, because no new door.
+`daily`: `retryDaily` deals the board of the daily being played fresh, `newRun`
+starts the next expedition in this world. No new row above, because no new door.
+TRY AGAIN on a daily's ending is the same callback. The date is the one in
+`daily`, not today's (2026-12-30): a `?daily=` link can be another day's, and a
+run can outlive midnight.
 
 **A shared board is not offered it at all**, and that follows from the rule
 directly above rather than from taste: a mid-run RESTART that dealt the same

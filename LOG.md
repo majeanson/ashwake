@@ -12432,3 +12432,27 @@ Unattended (DevHub). **Answer:** it does now.
    fail on the old screen, and `text.test.ts`. No snapshot moved.
    `e2e/hud.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e suite, and
    a phone.
+
+### Session 173 — a daily started over is the same daily (2026-12-30)
+
+**Question:** do TRY AGAIN and RESTART deal the daily being played when it is not
+today's? Unattended (DevHub). **Answer:** they dealt today's; they deal its own
+now.
+
+1. _The fault._ `openDaily` takes a date that defaults to today, and both
+   controls passed none. On a shared `?daily=2026-08-26` link each one moved the
+   player to today's board, another seed and another line of the ladder. A run
+   begun before midnight has the same fault once `useToday` turns. Marc's ruling
+   of 2026-09-10 is that restart restarts what is being played.
+2. _The change._ `retryDaily` deals the date held in `daily`, and RESTART calls
+   it instead of `openDaily` itself, so there is one callback for both. The
+   comments and the RESTART paragraph in `MODES.md` said "today's board", and say
+   the daily being played.
+3. _What did not move._ DAILY on the front door and in the menu still opens
+   today's and resumes it; the way back from a daily's tutorial; `useToday`, the
+   streak, what `settleDaily` banks, the ending's words; a shared `?seed=` board
+   still has no RESTART. No new door and no new field on `Door`.
+4. _Proof._ Two cases in `e2e/daily.spec.ts`, both entered by a link for another
+   day, seen to fail on the old code with today's date in the kept run. That file
+   and `e2e/links.spec.ts` on Chromium. Not run: a clock crossing midnight in a
+   browser, WebKit, the rest of the e2e suite, and a phone.
