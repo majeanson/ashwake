@@ -147,17 +147,53 @@ async function waitForVersion(base: string, expected: string): Promise<void> {
   throw new Error(`live bundle never matched after ${ATTEMPTS} attempts: ${last}`);
 }
 
-async function checkAssets(base: string): Promise<void> {
+/** One look at the page and every bundle it names: how many serve, or the fault. */
+async function lookAtPage(base: string): Promise<{ served: number } | { fault: string }> {
   const { status, body } = await get(base, `/?t=${Date.now()}`);
-  if (status !== 200) throw new Error(`GET / -> ${status}`);
+  if (status !== 200) return { fault: `GET / -> ${status}` };
 
   const assets = [
     ...new Set([...body.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]!)),
   ];
-  if (assets.length === 0) throw new Error('index.html references no /assets/ bundles');
+  if (assets.length === 0) return { fault: 'index.html references no /assets/ bundles' };
 
-  for (const path of assets) await servesAFile(base, path);
-  console.log(`ok  index.html live and all ${assets.length} referenced bundles serve 200`);
+  for (const path of assets) {
+    const fault = await fileFault(base, path);
+    if (fault !== null) return { fault: `HEAD ${path} -> ${fault}` };
+  }
+  return { served: assets.length };
+}
+
+/**
+ * The page and its bundles, read TOGETHER on every attempt (2026-12-30).
+ *
+ * On `789e3ca` `/version.json` was already the new build while `/` was still
+ * the previous one, so the page named the previous build's bundle. That file
+ * was gone, and this script read the page once and then asked for the same
+ * dead name five times: no number of retries on the FILE could have passed.
+ * So a miss goes back to the page, on the version check's own schedule,
+ * because it is waiting for the same thing. A page that really does name a
+ * missing bundle still fails, once the attempts run out.
+ */
+async function checkBundles(base: string): Promise<void> {
+  let last = '';
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    const look = await lookAtPage(base);
+    if ('served' in look) {
+      console.log(`ok  index.html live and all ${look.served} referenced bundles serve 200`);
+      return;
+    }
+    last = look.fault;
+    if (attempt < ATTEMPTS) {
+      console.log(`    ${attempt}/${ATTEMPTS}: ${last} — retrying in ${DELAY_MS / 1000}s`);
+      await sleep(DELAY_MS);
+    }
+  }
+  throw new Error(`the live page's bundles never all served after ${ATTEMPTS} attempts: ${last}`);
+}
+
+async function checkAssets(base: string): Promise<void> {
+  await checkBundles(base);
 
   // The font is load-bearing, not decoration — see the header.
   await servesAFile(base, '/fonts/cinzel.ttf');
@@ -232,18 +268,24 @@ async function checkAssets(base: string): Promise<void> {
 async function servesAFile(base: string, path: string): Promise<void> {
   let last = '';
   for (let attempt = 1; attempt <= ASSET_ATTEMPTS; attempt++) {
-    const res = await reach(`${base}${path}`, { method: 'HEAD', cache: 'no-store' });
-    // A 200 alone proves nothing: until 2026-12-09 the worker answered 200
-    // with index.html for any path that had no file, and a config that drifted
-    // back would do it again. None of the paths this is ever pointed at are
-    // HTML, so a text/html answer means "missing", not "served".
-    const type = res.headers.get('content-type') ?? '';
-    if (res.status === 200 && !type.includes('text/html')) return;
-    last =
-      res.status === 200 ? `200 but ${type || 'no content-type'} (an HTML page)` : `${res.status}`;
+    const fault = await fileFault(base, path);
+    if (fault === null) return;
+    last = fault;
     if (attempt < ASSET_ATTEMPTS) await sleep(ASSET_DELAY_MS);
   }
   throw new Error(`HEAD ${path} -> ${last} after ${ASSET_ATTEMPTS} attempts`);
+}
+
+/** One look at one file: `null` when it is served, otherwise what came back. */
+async function fileFault(base: string, path: string): Promise<string | null> {
+  const res = await reach(`${base}${path}`, { method: 'HEAD', cache: 'no-store' });
+  if (res.status !== 200) return `${res.status}`;
+  // A 200 alone proves nothing: until 2026-12-09 the worker answered 200
+  // with index.html for any path that had no file, and a config that drifted
+  // back would do it again. None of the paths this is ever pointed at are
+  // HTML, so a text/html answer means "missing", not "served".
+  const type = res.headers.get('content-type') ?? '';
+  return type.includes('text/html') ? `200 but ${type} (an HTML page)` : null;
 }
 
 /**

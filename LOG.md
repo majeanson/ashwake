@@ -12485,3 +12485,19 @@ Unattended (DevHub). **Answer:** two did not; they do now.
 6. _Proof._ `text.test.ts` at 0, 1, 2 and 16900 in both languages, and
    `screens/endscreen.test.tsx` with one relic in French, all seen to fail on
    the old code. Not run: the e2e suite, and a phone.
+
+### Session 175 — the deploy check re-reads the page (2026-12-30)
+
+**Question:** was `789e3ca` a broken deploy? Unattended (DevHub). **Answer:**
+nothing says so; the edge was between two builds and the check could not wait.
+
+1. _The fault._ `/version.json` answered with the new commit while `/` was still
+   the previous build's page. That page named `index-Dw6ddjZ-.js`, the previous
+   build's bundle (this one's is `index-ByXZ3Mt3.js`), which was already gone.
+   `verify-deploy` read the page once and asked for that dead name five times.
+2. _The fix._ A missing bundle sends it back to the page, on the version check's
+   own schedule (12 attempts, 10 s apart). A page that names a missing bundle for
+   good still fails, about two minutes in.
+3. _Proof._ Run against a local stand-in server: a fresh page passes, a stale one
+   that turns fresh passes, one that stays stale fails. Not run: a real deploy,
+   and the browsers, which this does not touch.
