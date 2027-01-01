@@ -213,12 +213,12 @@ const SAVED_BLOB: readonly Ruling[] = (
 const TIMELINE_SPINE: readonly Ruling[] = (
   [
     'packages/core/src/meta/timeline.ts#DailyEntry.best',
-    // The three READERS of that spine, added 2026-09-10: functions that select
-    // a run, a world event or a shared board out of the timeline, each with a
-    // spec and no screen to call it. `PASS.md` P10 owns the reader table.
+    // Two READERS of that spine, added 2026-09-10: functions that select a
+    // world event or a shared board out of the timeline, each with a spec and
+    // no screen to call it. `PASS.md` P10 owns the reader table. The third,
+    // `prehistory`, left on 2027-01-01: the hall of fame's TOTALS call it.
     'packages/core/src/meta/timeline.ts#worldEventsOf',
     'packages/core/src/meta/timeline.ts#sharedOf',
-    'packages/core/src/meta/timeline.ts#prehistory',
   ] as const
 ).map((id) => ({
   id,

@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LOCALES, type Locale } from '@content/locale';
+import { triesIn } from '@meta/daily';
 import { ONLY_WORLD, type RecordBook } from '@meta/records';
 import type { DailyEntry, RunEntry, TimelineEntry, WorldEventEntry } from '@meta/timeline';
 import { newWorld } from '@meta/world';
@@ -20,6 +21,7 @@ describe('the three worlds in the hall of fame', () => {
         <Fame
           timeline={[]}
           records={{}}
+          dailyTries={0}
           s={s}
           onBack={() => {}}
           worlds={{
@@ -40,13 +42,19 @@ describe('the three worlds in the hall of fame', () => {
 /** The words this room says for what it holds (2026-12-27). */
 describe('the hall of fame says what happened', () => {
   const AT = new Date(2026, 11, 20, 12).getTime();
-  const show = (locale: Locale, timeline: readonly TimelineEntry[], records: RecordBook = {}) => {
+  const show = (
+    locale: Locale,
+    timeline: readonly TimelineEntry[],
+    records: RecordBook = {},
+    dailyTries = 0,
+  ) => {
     const s = stringsFor(locale);
     const { container } = render(
       <DialogStack>
         <Fame
           timeline={timeline}
           records={records}
+          dailyTries={dailyTries}
           s={s}
           onBack={() => {}}
           worlds={{ 1: null, 2: null, 3: null }}
@@ -198,6 +206,61 @@ describe('the hall of fame says what happened', () => {
       `${s.ui.fame.shared(4242)} · 88 · ▁█ · ${day(locale)}`,
       `455 · ▁▃█ · ${day(locale)}`,
     ]);
+  });
+
+  /** A full phone drops the diary to save the run, and TOTALS read 0 (2027-01-01). */
+  describe('the totals outlive the diary', () => {
+    const shelf = (runs: number): RecordBook => ({
+      [ONLY_WORLD]: {
+        runs,
+        bestPoints: 1334,
+        tilesHarvests: 200,
+        pointsHarvests: 46,
+        arcSum: 0,
+        arcRuns: 0,
+      },
+    });
+    /** RUNS and DAILY, as the tab prints them. */
+    const totals = (
+      locale: Locale,
+      timeline: readonly TimelineEntry[],
+      records: RecordBook,
+      tries: number,
+    ) => {
+      const { s, facts } = show(locale, timeline, records, tries);
+      fireEvent.click(screen.getByRole('tab', { name: s.ui.fame.totals }));
+      const cells = facts();
+      expect([cells[0]?.[0], cells[3]?.[0]]).toEqual([WORDS[locale].runs, s.ui.daily]);
+      return [cells[0]?.[1], cells[3]?.[1]];
+    };
+    const fiveTries = triesIn({
+      '2026-12-19': { best: 900, tries: 2 },
+      '2026-12-20': { best: 1334, tries: 3 },
+    });
+    const shared: TimelineEntry = {
+      at: AT,
+      kind: 'shared',
+      seed: 4242,
+      score: 88,
+      reach: 5,
+      arc: '',
+    };
+
+    it.each(LOCALES)('counts what a cleared diary no longer holds (%s)', (locale) => {
+      expect(totals(locale, [], shelf(41), fiveTries)).toEqual(['41', '5']);
+    });
+
+    it.each(LOCALES)('counts once what the diary and the books both hold (%s)', (locale) => {
+      expect(totals(locale, [run, run, shared, daily], shelf(2), 1)).toEqual(['2', '1']);
+    });
+
+    it.each(LOCALES)('adds nothing twice after a cleared diary starts again (%s)', (locale) => {
+      expect(totals(locale, [run, shared, daily], shelf(42), 6)).toEqual(['42', '6']);
+    });
+
+    it.each(LOCALES)('still counts the rows when the books are empty (%s)', (locale) => {
+      expect(totals(locale, [run, run, daily], {}, 0)).toEqual(['2', '1']);
+    });
   });
 
   /** The marks inside an opened row grouped a score its closed row did not (2026-12-28). */

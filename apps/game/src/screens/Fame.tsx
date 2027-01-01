@@ -4,6 +4,7 @@ import type { Strings } from '@text/Strings';
 import { CONCEPT_ICON } from '@theme/icons';
 import {
   dailiesOf,
+  prehistory,
   runsOf,
   streamOf,
   type RunEntry,
@@ -45,6 +46,9 @@ type TabId = 'diary' | 'daily' | 'totals' | 'atlas';
 type FameProps = {
   readonly timeline: readonly TimelineEntry[];
   readonly records: RecordBook;
+  /** Every finished try at a daily, from the daily book: TOTALS count what the
+   *  diary no longer holds. */
+  readonly dailyTries: number;
   readonly s: Strings;
   readonly onBack: () => void;
   /**
@@ -82,6 +86,7 @@ type FameProps = {
 export function Fame({
   timeline,
   records,
+  dailyTries,
   s,
   onBack,
   worlds,
@@ -97,6 +102,14 @@ export function Fame({
   const dailies = useMemo(() => [...dailiesOf(timeline)].reverse(), [timeline]);
   const runs = useMemo(() => runsOf(timeline, null), [timeline]);
   const book = records[ONLY_WORLD];
+  /* A full phone drops the diary to save the run (`shed('timeline')`), so its
+     rows alone would print RUNS 0 beside a best score that is still there
+     (2027-01-01). Rows PLUS what they miss, so an unreadable book never shows
+     less than the diary does. */
+  const before = useMemo(
+    () => prehistory(timeline, book?.runs ?? 0, dailyTries),
+    [timeline, book, dailyTries],
+  );
   /* Every perk this device holds, and which world it was found in. Flattened
      from the three worlds because a perk belongs to the world that found it —
      `Progress.found` is a per-world composite, so the device has no single
@@ -177,13 +190,13 @@ export function Fame({
           <FactGrid
             locale={s.locale}
             facts={[
-              { label: s.ui.atlasRuns, value: runs.length },
+              { label: s.ui.atlasRuns, value: runs.length + before.runs },
               { label: s.ui.stats.points, value: book?.bestPoints ?? 0 },
               {
                 label: s.ui.ending.popped,
                 value: (book?.tilesHarvests ?? 0) + (book?.pointsHarvests ?? 0),
               },
-              { label: s.ui.daily, value: dailies.length },
+              { label: s.ui.daily, value: dailies.length + before.dailies },
             ]}
           />
 

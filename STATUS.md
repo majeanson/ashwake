@@ -140,6 +140,11 @@ player's own day**, where an evening in Montréal was dated tomorrow: the file's
 name, the line before RESTORE, and LAST ERROR (`LOG.md` Session 176). Not yet
 seen on a phone.
 
+Small since: **2027-01-01 — a cleared diary no longer erases the totals**: RUNS
+and DAILY in the hall of fame count what the record book and the daily book
+still hold, and MENU keeps SHOP and HALL OF FAME (`LOG.md` Session 177). Not
+tried on a phone whose storage is really full.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

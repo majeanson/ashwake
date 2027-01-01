@@ -116,7 +116,7 @@ import { useHeldWorld } from './shell/held';
 import { dial, lookFrom, themeFor, vignetteStyle } from './shell/look';
 import { enterRun, type StartedFrom } from './shell/beginning';
 import { useOnce } from './shell/useOnce';
-import { useLedgers } from './shell/ledgers';
+import { isVirgin, useLedgers } from './shell/ledgers';
 import { shedNote } from '@meta/shedLadder';
 import * as voice from './shell/voice';
 import { buzz, stopBuzz } from './shell/touch';
@@ -1875,7 +1875,7 @@ function Game() {
   // A door that shows a ledger has just asked for it, and so has a run that
   // ended. Anything else leaves the disk alone.
   const ledgers = useLedgers(`${fame.open}${shop.open}${worlds.open}${snap.hud.ended}`);
-  const virgin = ledgers.timeline.length === 0 && progress.relics === 0;
+  const virgin = isVirgin(ledgers, progress.relics);
   /*
    * THE SURVEY, finally readable (2026-09-02) — and read by the hall of fame's
    * ATLAS since 2026-09-24, where the atlas moved (Marc: _"put it in hall of
@@ -4826,6 +4826,7 @@ function Game() {
         <Fame
           timeline={ledgers.timeline}
           records={ledgers.records}
+          dailyTries={ledgers.dailyTries}
           worlds={ledgers.worlds}
           atlas={ledgers.worlds[slot] === null ? null : { world: ledgers.worlds[slot], survey }}
           s={s}

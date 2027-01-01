@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { RecordBook } from '@meta/records';
+import { triesIn } from '@meta/daily';
+import { ONLY_WORLD, type RecordBook } from '@meta/records';
 import type { Timeline } from '@meta/timeline';
 import type { WorldMemory } from '@meta/world';
 import {
   ledgersChangedAt,
   onLedgersChanged,
+  readDailyBook,
   readRecords,
   readTimeline,
   readWorld,
@@ -31,6 +33,8 @@ import {
 type Ledgers = {
   readonly records: RecordBook;
   readonly timeline: Timeline;
+  /** Every finished try at a daily, which outlives the diary's rows. */
+  readonly dailyTries: number;
   readonly worlds: Readonly<Record<Slot, WorldMemory | null>>;
 };
 
@@ -38,12 +42,30 @@ function readLedgers(): Ledgers {
   return {
     records: readRecords(),
     timeline: readTimeline(),
+    dailyTries: triesIn(readDailyBook()),
     worlds: Object.fromEntries(SLOTS.map((slot) => [slot, readWorld(slot)])) as Record<
       Slot,
       WorldMemory | null
     >,
   };
 }
+
+/**
+ * A device that has never finished a run, so MENU shows no SHOP and no HALL OF
+ * FAME.
+ *
+ * Asked of every ledger and not only the diary (2027-01-01): a full phone drops
+ * the diary to save the run (`shed('timeline')`), and a player who had also
+ * spent every relic lost both doors until their next ending.
+ */
+export const isVirgin = (
+  { timeline, records, dailyTries }: Omit<Ledgers, 'worlds'>,
+  relics: number,
+): boolean =>
+  timeline.length === 0 &&
+  relics === 0 &&
+  (records[ONLY_WORLD]?.runs ?? 0) === 0 &&
+  dailyTries === 0;
 
 /**
  * `at` is any value that changes when the disk might have. The hook does not
@@ -63,7 +85,7 @@ function readLedgers(): Ledgers {
  * list that has already missed three.
  *
  * `shell/storage.ts` bumps a stamp from inside `write` and `drop`, which every
- * writer goes through and none can avoid, and only for the three ledger keys —
+ * writer goes through and none can avoid, and only for the ledger keys —
  * so the run keeper's several-times-a-minute writes do not drag a full decode
  * of every world behind them.
  *

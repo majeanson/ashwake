@@ -352,11 +352,14 @@ export function takeHeldSheds(): readonly ShedRungId[] {
  * a minute, and refreshing the shelf, the diary and three worlds on each of
  * those would decode every hex a player has ever revealed, repeatedly, during
  * play. `useLedgers`' own docblock names the moments it cares about; this is
- * that sentence written as a predicate rather than as a promise.
+ * that sentence written as a predicate rather than as a promise. The daily BOOK
+ * is one (2027-01-01) because it is written only when a daily ends; the daily
+ * RUN is the keeper's, and is not.
  */
 const isLedgerKey = (key: string): boolean =>
   key === DEVICE.records ||
   key === DEVICE.timeline ||
+  key === DEVICE.daily ||
   SLOTS.some((slot) => key === slotKeys(slot).world);
 
 let ledgerStamp = 0;

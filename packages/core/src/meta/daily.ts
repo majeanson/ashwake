@@ -203,6 +203,11 @@ export function recordDaily(
   };
 }
 
+/** Every finished try on every date. The diary keeps one row per TRY, so this
+ *  sum, and not the number of dates, is what its daily rows add up to. */
+export const triesIn = (book: DailyBook): number =>
+  Object.values(book).reduce((sum, { tries }) => sum + tries, 0);
+
 /**
  * Consecutive played days ending at `today` — or at yesterday, so a streak
  * is not broken by the morning you simply have not played yet.

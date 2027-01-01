@@ -24,7 +24,7 @@ import type { Replay } from '@meta/replay';
  *     final rung — every rung spent, the run lost — said nothing at all until
  *     this pass;
  *   - the LEDGER STAMP, which is what tells `useLedgers` the disk moved. It
- *     must fire for the three ledger keys and must NOT fire for the run key,
+ *     must fire for the ledger keys and must NOT fire for the run key,
  *     because the keeper writes that several times a minute and a stamp there
  *     would drag a full decode of every world behind every write.
  *

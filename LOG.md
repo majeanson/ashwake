@@ -12525,3 +12525,30 @@ Unattended (DevHub). **Answer:** three, and they are local now.
    old code with the 31st; `storage.test.ts` and `backup.test.ts`.
    `e2e/restore.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e
    suite, and a phone.
+
+### Session 177 — the totals outlive the diary (2027-01-01)
+
+**Question:** what does a player lose when a full phone drops the diary?
+Unattended (DevHub). **Answer:** the rows, as intended, and no longer the counts
+or the doors.
+
+1. _The fault._ `shed('timeline')` drops the diary so the run can be saved. RUNS
+   and DAILY in TOTALS counted its rows, so they read 0 beside a best score that
+   was intact. A player with no relics left also lost SHOP and HALL OF FAME from
+   MENU until their next ending. Read in the code, not met on a device.
+2. _The counts._ Rows plus `prehistory`, which was written for this and called by
+   nothing. Runs come from the record book, dailies from the daily book's summed
+   tries. An unreadable book never shows less than the diary does.
+3. _The doors._ `isVirgin` in `shell/ledgers.ts` asks the diary, the relics, the
+   record book and the daily book. A new phone still sees no record section.
+4. _The stamp._ The daily book is a ledger key now, so a restore or a reset
+   refreshes it. It is written only when a daily ends; the runs in progress are
+   still not ledger keys.
+5. _What did not move._ The shed ladder, the diary's rows, the empty-diary
+   sentences, the catalogue, the layout. Shared boards stay out of RUNS. The
+   `?runs=300` fixture now prints 300 in RUNS where it printed its 60 rows, which
+   is the right number; no e2e spec read it.
+6. _Proof._ `screens/fame.test.tsx` in both languages and the new
+   `shell/ledgers.test.ts`, the cleared-diary cases seen to fail on the old rules.
+   `e2e/menus.spec.ts` on Chromium. Not run: a phone whose storage is really full,
+   the shed itself in a browser, WebKit, and the rest of the e2e suite.
