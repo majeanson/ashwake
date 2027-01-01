@@ -113,7 +113,7 @@ export type Backup = {
   readonly format: number;
   /** The build that wrote it, for a bug report that comes with a file. */
   readonly sha: string;
-  /** ISO date. Informational only — restoring never reads it. */
+  /** A UTC ISO instant. Informational only — restoring never reads it. */
   readonly at: string;
   readonly keys: Readonly<Record<string, string>>;
   /**
@@ -229,8 +229,13 @@ export const isOwnKey = (key: string): boolean => key.startsWith(PREFIX);
  * One line describing a backup, for the confirm step. Counts worlds rather
  * than keys, because "3 worlds · 412 relics" is a thing a player recognises
  * as theirs and "17 keys" is not.
+ *
+ * `day` is `backup.at` as the player's own day, or null for none. The shell
+ * gives it, because the core has no `Date` and `at` is UTC: its first ten
+ * letters are tomorrow on an evening in Montréal (2026-12-31). Required, so a
+ * caller cannot forget it.
  */
-export function describeBackup(backup: Backup, s: Strings): string {
+export function describeBackup(backup: Backup, day: string | null, s: Strings): string {
   // Loose about the slot part, because the key shape has already changed
   // once: Ashwake 1 wrote `world.v1` and then `world.s1.v1`, and this body
   // writes `world.1.v1`. A pattern that knows only one of them counts zero
@@ -254,5 +259,5 @@ export function describeBackup(backup: Backup, s: Strings): string {
       // be summarised. The number is a courtesy, not the contract.
     }
   }
-  return s.backup.describe(worlds.length, relics, backup.at === '' ? null : backup.at.slice(0, 10));
+  return s.backup.describe(worlds.length, relics, day);
 }

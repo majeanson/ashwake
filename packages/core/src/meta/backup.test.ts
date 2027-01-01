@@ -182,7 +182,7 @@ describe('the bridge out of Ashwake 1 (D3)', () => {
 
   it('describes a v1 backup in the numbers a player recognises', () => {
     const backup = decodeBackup(V1);
-    const line = describeBackup(backup!, EN);
+    const line = describeBackup(backup!, '2026-08-27', EN);
     expect(line).toContain('2 worlds');
     expect(line).toContain('412 relics');
   });
@@ -213,10 +213,13 @@ describe('describing one', () => {
       },
       META,
     );
-    const line = describeBackup(backup, EN);
+    // The day is the shell's, in the player's zone: `at` is the 21st in UTC and
+    // still the 20th in Montréal. This function prints the one it is given.
+    const line = describeBackup(backup, '2026-08-20', EN);
     expect(line).toContain('3 worlds');
     expect(line).toContain('412 relics');
-    expect(line).toContain('2026-08-21');
+    expect(line).toContain('2026-08-20');
+    expect(line).not.toContain('2026-08-21');
   });
 
   it('pluralises one world honestly, and survives an unreadable purse', () => {
@@ -224,8 +227,9 @@ describe('describing one', () => {
       { 'ashwake.world.1.v1': '{"worldSeed":1}', 'ashwake.progress.v1': 'not json' },
       { sha: 'x', at: '' },
     );
-    const line = describeBackup(one, EN);
+    const line = describeBackup(one, null, EN);
     expect(line).toContain('1 world ');
-    expect(line).toContain('0 relics');
+    // No day is no day, and no separator waiting for one.
+    expect(line.endsWith('0 relics')).toBe(true);
   });
 });

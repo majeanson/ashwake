@@ -6,7 +6,7 @@ import { AUTO_THEME_ID, THEMES } from '@theme/index';
 import { Fold } from '../ui/Fold';
 import { Swatch } from '../ui/Swatch';
 import { sendCrashReport } from '../shell/failure';
-import { readLastError } from '../shell/storage';
+import { localDayOf, readLastError } from '../shell/storage';
 import type { Theme, ThemeId } from '@theme/tokens';
 import type { Strings } from '@text/Strings';
 import { Confirming } from '../ui/Confirming';
@@ -92,6 +92,7 @@ export function Settings({
   // except this panel, and a screen that re-reads the disk on every render is
   // a screen doing work nobody asked for.
   const [lastError] = useState(readLastError);
+  const brokeOn = lastError === null ? null : localDayOf(lastError.at);
   /**
    * WHERE THE CRASH REPORT HAS GOT TO (2026-09-02).
    *
@@ -268,7 +269,7 @@ export function Settings({
               ) : (
                 <>
                   <p className="note">
-                    {lastError.sha} · {lastError.at.slice(0, 10)} ·{' '}
+                    {lastError.sha} · {brokeOn === null ? '' : `${brokeOn} · `}
                     {s.ui.crash.seen(lastError.count)}
                   </p>
                   <p className="crash-detail">{lastError.text}</p>

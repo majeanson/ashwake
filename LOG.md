@@ -12501,3 +12501,27 @@ nothing says so; the edge was between two builds and the check could not wait.
 3. _Proof._ Run against a local stand-in server: a fresh page passes, a stale one
    that turns fresh passes, one that stays stale fails. Not run: a real deploy,
    and the browsers, which this does not touch.
+
+### Session 176 — a backup is dated by the player's day (2026-12-31)
+
+**Question:** which dates on screen are the UTC day and not the player's?
+Unattended (DevHub). **Answer:** three, and they are local now.
+
+1. _The fault._ The backup file's name, the line shown before RESTORE, and LAST
+   ERROR in SETTINGS each took the first ten letters of a UTC instant. In
+   Montréal a backup made at 20:30 on December 30 was named and described as the
+   31st.
+2. _The fix._ `localDayOf`, beside `localToday` in `shell/storage.ts`, turns a
+   stored instant into the local day. `describeBackup` is given the day as a
+   required parameter, because the core has no `Date`. The instant is still
+   stored in UTC, so backups and errors already on a phone show the right day too.
+3. _A date that cannot be read is left out_, with its separator. LAST ERROR used
+   to print "sha · · seen ×2" for an empty one.
+4. _What did not move._ The catalogue, the YYYY-MM-DD form, the backup's format,
+   what RESTORE does, the daily, and the crash report's own timestamps. The hall
+   of fame was already local. No other date on screen was cut from a UTC string.
+5. _Proof._ `screens/device.test.tsx` and `screens/settings.test.tsx` in both
+   languages, with the zone really set to America/Toronto and seen to fail on the
+   old code with the 31st; `storage.test.ts` and `backup.test.ts`.
+   `e2e/restore.spec.ts` on Chromium. Not run: WebKit, the rest of the e2e
+   suite, and a phone.

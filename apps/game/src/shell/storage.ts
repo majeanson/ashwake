@@ -716,6 +716,18 @@ export function localToday(now: Date = new Date()): string {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/**
+ * The local day of an instant kept as an ISO string, or null for none.
+ *
+ * What is stored stays UTC; only what a player reads is their own day. Null
+ * for anything that is not an instant, because a backup is a file from outside
+ * and a `NaN-NaN-NaN` is worse than no date.
+ */
+export function localDayOf(at: string): string | null {
+  const when = new Date(at);
+  return Number.isNaN(when.getTime()) ? null : localToday(when);
+}
+
 /** The daily board kept for `date`, or null — the date guard is the core's. */
 /**
  * The daily run this device left unfinished, if it is THIS date's and was

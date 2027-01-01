@@ -135,6 +135,11 @@ Small since: **2026-12-30 — one relic is written in the singular** on the end
 screen (« 1 relique mise de côté ») and in a backup's summary (`LOG.md` Session
 174). Not yet seen on a phone.
 
+Small since: **2026-12-31 — a backup and the last error are dated by the
+player's own day**, where an evening in Montréal was dated tomorrow: the file's
+name, the line before RESTORE, and LAST ERROR (`LOG.md` Session 176). Not yet
+seen on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

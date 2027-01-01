@@ -4,7 +4,7 @@ import type { Strings } from '@text/Strings';
 import { Confirming } from '../ui/Confirming';
 import { Panel, PanelMenu } from '../ui/Panel';
 import { handOff } from '../shell/share';
-import { isEphemeral, readAll } from '../shell/storage';
+import { isEphemeral, localDayOf, localToday, readAll } from '../shell/storage';
 
 /**
  * THIS DEVICE — a room, not a footer (2026-08-31).
@@ -68,6 +68,7 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
   const typed = useMemo(() => decodeBackup(pasted.trim() === '' ? null : pasted), [pasted]);
   const parsed = chosen === null ? typed : chosen.backup;
   const refused = chosen === null ? s.backup.refused : s.backup.refusedFile;
+  const described = parsed === null ? '' : describeBackup(parsed, localDayOf(parsed.at), s);
 
   /**
    * One live region, present from the first render and filled later.
@@ -83,15 +84,15 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
       : parsed === null
         ? refused
         : parsed.legacy
-          ? `${describeBackup(parsed, s)} · ${s.backup.fromV1}`
-          : describeBackup(parsed, s));
+          ? `${described} · ${s.backup.fromV1}`
+          : described);
 
   const backUp = async (): Promise<void> => {
     const now = new Date();
     const text = encodeBackup(
       buildBackup(readAll(), { sha: __BUILD_SHA__, at: now.toISOString() }),
     );
-    const how = await handOff(`ashwake-backup-${now.toISOString().slice(0, 10)}.json`, text);
+    const how = await handOff(`ashwake-backup-${localToday(now)}.json`, text);
     // A closed sheet made no backup, so there is nothing to say — and an earlier
     // "saved" goes too, or it would read as the answer to this attempt.
     if (how === 'cancelled') setNote(null);
@@ -142,11 +143,7 @@ export function Device({ s, onBack, onReset, onRestore }: DeviceProps) {
             <Confirming
               label={s.ui.restore}
               // The consequence, and what it is about to be replaced BY.
-              armed={
-                parsed === null
-                  ? s.ui.restoreArmed
-                  : `${s.ui.restoreArmed} ${describeBackup(parsed, s)}`
-              }
+              armed={parsed === null ? s.ui.restoreArmed : `${s.ui.restoreArmed} ${described}`}
               onConfirm={() => {
                 // Nothing to restore is not a silent no-op: the region says why.
                 if (parsed === null) {

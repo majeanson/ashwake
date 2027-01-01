@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LOCALES } from '@content/locale';
 import { buildBackup, decodeBackup, describeBackup, encodeBackup, type Backup } from '@meta/backup';
 import { stringsFor } from '@text/index';
+import { localDayOf } from '../shell/storage';
 import { DialogStack } from '../ui/dialog';
 import { Device } from './Device';
 
@@ -92,7 +93,10 @@ describe.each(LOCALES)('RESTORE from a file in %s', (locale) => {
     keys: { 'tiles.world.s1.v1': '{}', 'tiles.progress.v1': JSON.stringify({ relics: 7 }) },
   });
   const file = (text: string) => new File([text], 'ashwake-backup-2026-12-20.json');
-  const line = (text: string) => describeBackup(decodeBackup(text)!, s);
+  const line = (text: string) => {
+    const backup = decodeBackup(text)!;
+    return describeBackup(backup, localDayOf(backup.at), s);
+  };
 
   const device = () => {
     const user = userEvent.setup();
@@ -220,5 +224,79 @@ describe.each(LOCALES)('RESTORE from a file in %s', (locale) => {
     await says(line(mine(412)));
     fireEvent.change(input(), { target: { files: [] } });
     await says(line(mine(412)));
+  });
+});
+
+/**
+ * A BACKUP IS DATED BY THE PLAYER'S DAY (2026-12-31).
+ *
+ * The file and the summary took the first ten letters of a UTC instant, so a
+ * backup made in Montréal at 20:30 on the 30th was dated the 31st. The zone is
+ * set for real: on a runner in UTC the two days agree and the fault hides.
+ */
+describe.each(LOCALES)('the day of a backup in %s', (locale) => {
+  const s = stringsFor(locale);
+  const LATE = '2026-12-31T01:30:00.000Z';
+
+  beforeEach(() => {
+    vi.stubEnv('TZ', 'America/Toronto');
+    // The clock alone: user-event still waits on real timers.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(LATE) });
+    expect(new Date().getTimezoneOffset(), 'the zone was not set').toBe(300);
+    // Something to back up, or the file holds nothing of ours.
+    localStorage.setItem('ashwake.world.1.v1', '{}');
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    localStorage.clear();
+  });
+
+  const device = () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <DialogStack>
+        <Device s={s} onBack={() => {}} onReset={() => {}} onRestore={() => {}} />
+      </DialogStack>,
+    );
+    return { user, input: container.querySelector<HTMLInputElement>('input[type="file"]')! };
+  };
+  const made = (at: string): string =>
+    encodeBackup(buildBackup({ 'ashwake.world.1.v1': '{}' }, { sha: 'abc', at }));
+
+  it('names the file by it, and keeps the instant inside', async () => {
+    const share = vi.fn<(data: ShareData) => Promise<void>>().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+    const { user } = device();
+    await user.click(screen.getByRole('button', { name: s.ui.backUp }));
+    await waitFor(() => expect(share).toHaveBeenCalledOnce());
+    const file = share.mock.calls[0]![0].files![0]!;
+    expect(file.name).toBe('ashwake-backup-2026-12-30.json');
+    expect(decodeBackup(await file.text())?.at).toBe(LATE);
+  });
+
+  it('says it for a chosen file and on the armed button', async () => {
+    const { user, input } = device();
+    await user.upload(input, new File([made(LATE)], 'backup.json'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2026-12-30'));
+    await user.click(screen.getByRole('button', { name: s.ui.restore }));
+    expect(
+      screen.getByRole('button', { name: (name) => name.startsWith(s.ui.restoreArmed) }),
+    ).toHaveTextContent('2026-12-30');
+  });
+
+  it('says it for a pasted one', async () => {
+    const { user } = device();
+    await user.click(screen.getByRole('textbox'));
+    await user.paste(made(LATE));
+    expect(screen.getByRole('status')).toHaveTextContent('2026-12-30');
+  });
+
+  it('says no day for one that cannot be read', async () => {
+    const { user } = device();
+    await user.click(screen.getByRole('textbox'));
+    await user.paste(made('yesterday-ish'));
+    expect(screen.getByRole('status').textContent).toBe(s.backup.describe(1, 0, null));
   });
 });

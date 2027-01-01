@@ -383,3 +383,24 @@ describe('storage, keeping replays', () => {
     expect(s.readTimeline().length, 'the diary was spent before the films').toBe(1);
   });
 });
+
+describe('a stored instant as a local day', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('is the day on the player’s clock, either side of UTC', async () => {
+    const { localDayOf } = await load();
+    vi.stubEnv('TZ', 'America/Toronto');
+    expect(localDayOf('2026-12-31T01:30:00.000Z')).toBe('2026-12-30');
+    vi.stubEnv('TZ', 'Asia/Tokyo');
+    expect(localDayOf('2026-12-30T20:00:00.000Z')).toBe('2026-12-31');
+  });
+
+  it('is nothing for an empty or unreadable one', async () => {
+    const { localDayOf } = await load();
+    for (const at of ['', 'not a date', '2026-99-99T00:00:00.000Z']) {
+      expect(localDayOf(at), JSON.stringify(at)).toBeNull();
+    }
+  });
+});
