@@ -6,8 +6,10 @@ import { stringsFor } from '@text/index';
 import { resolveTheme } from '@theme/index';
 import { dailiesOf, runsOf, sharedOf, streamOf, type Timeline } from '@meta/timeline';
 import { dailySeed } from '@meta/daily';
-import { newWorld, type WorldMemory } from '@meta/world';
+import { mergeRun, newWorld, type WorldMemory } from '@meta/world';
 import { endingPayout } from '@engine/reduce';
+import type { GameState } from '@engine/state';
+import { startedFromWorld } from './beginning';
 import { settle, settleDaily } from './settle';
 import { createSession } from './store';
 import { walkToEnd } from './walk';
@@ -55,6 +57,7 @@ describe('banking a run', () => {
       hud: snap.hud,
       slot: 1,
       world: null,
+      startedFrom: startedFromWorld(null),
       records: {},
       timeline: [],
       progress: EMPTY_PROGRESS,
@@ -88,6 +91,7 @@ describe('where a run stands', () => {
         hud: snap.hud,
         slot: 1,
         world: null,
+        startedFrom: startedFromWorld(null),
         records,
         timeline: [],
         progress: EMPTY_PROGRESS,
@@ -267,6 +271,7 @@ describe('the line between a daily and a world', () => {
       hud: snap.hud,
       slot: 2,
       world: null,
+      startedFrom: startedFromWorld(null),
       records: {},
       timeline: [],
       progress: EMPTY_PROGRESS,
@@ -299,6 +304,7 @@ describe('the survey', () => {
     hud: snap.hud,
     slot: 1 as const,
     world,
+    startedFrom: startedFromWorld(world),
     records: {},
     timeline: [],
     progress: EMPTY_PROGRESS,
@@ -395,6 +401,7 @@ describe('a run played on somebody else’s seed', () => {
     hud: snap.hud,
     slot: 1 as const,
     world: mine,
+    startedFrom: startedFromWorld(mine),
     records: {},
     timeline: [],
     progress: EMPTY_PROGRESS,
@@ -490,6 +497,7 @@ describe('what the player carries out', () => {
       hud: snap.hud,
       slot: 1,
       world: null,
+      startedFrom: startedFromWorld(null),
       records: {},
       timeline: [],
       progress: before,
@@ -516,11 +524,116 @@ describe('what the player carries out', () => {
       hud: snap.hud,
       slot: 1,
       world: elsewhere,
+      startedFrom: startedFromWorld(elsewhere),
       records: {},
       timeline: [],
       progress: before,
       at: 1_756_000_000_000,
     });
     expect(after.progress).toBe(before);
+  });
+});
+
+/**
+ * THE DIARY'S ✦ MARKS (2027-01-01).
+ *
+ * Shown since 2026-09-24 and almost never recorded. The world `settle` is
+ * handed is the LIVE copy, which every action merges into, so these hand it
+ * exactly that: a world already holding the run, beside a baseline from before
+ * it. A fixture passing the world as it was BEFORE the run is one the game
+ * never produces, and it is how this stayed green.
+ */
+describe('the marks a run leaves in the diary', () => {
+  const snap = finished();
+  const claimed = (reward: 'shrine' | 'territory') =>
+    ({ kind: 'landmark', reward, claimed: true }) as unknown as GameState['cells'][string];
+
+  /** Bank `state` into `start`, as the shell does: merged live, then settled. */
+  const marks = (
+    start: WorldMemory,
+    over: {
+      readonly state?: GameState;
+      readonly points?: number;
+      readonly found?: typeof EMPTY_PROGRESS.found;
+    } = {},
+  ) => {
+    const state = over.state ?? snap.state;
+    const after = settle({
+      state,
+      hud: { ...snap.hud, points: over.points ?? snap.hud.points },
+      slot: 1,
+      world: mergeRun(start, state),
+      startedFrom: startedFromWorld(start),
+      records: {},
+      timeline: [],
+      progress: { ...EMPTY_PROGRESS, found: over.found ?? start.perks },
+      at: 1,
+    });
+    return runsOf(after.timeline, null)[0]?.highlights;
+  };
+
+  /** A world this run adds nothing to, goals included. */
+  const known: WorldMemory = {
+    ...mergeRun(newWorld(snap.state.rootSeed), snap.state),
+    bestPoints: snap.hud.points,
+    goalsMet: GOALS.map((g) => g.id),
+  };
+
+  it('marks the best, the reach, the shrine and the territories it claimed', () => {
+    const state: GameState = {
+      ...snap.state,
+      cells: {
+        ...snap.state.cells,
+        '40,0': claimed('shrine'),
+        '41,0': claimed('territory'),
+        '42,0': claimed('territory'),
+      },
+    };
+    const start = { ...newWorld(state.rootSeed), goalsMet: known.goalsMet };
+    expect(marks(start, { state })).toEqual([
+      { kind: 'best-score' },
+      { kind: 'best-reach' },
+      { kind: 'shrine' },
+      { kind: 'territory', n: 2 },
+    ]);
+  });
+
+  it('marks a perk found during the run, and not one already on the shelf', () => {
+    expect(marks({ ...known, perks: ['openhand'] }, { found: ['openhand', 'rootbound'] })).toEqual([
+      { kind: 'perk' },
+    ]);
+  });
+
+  it('marks a goal the run was the one to meet', () => {
+    const nearly: WorldMemory = {
+      ...known,
+      territories: ['2,0', '3,0', '4,0', '5,0'],
+      goalsMet: known.goalsMet.filter((id) => id !== 'territories4'),
+    };
+    expect(marks(nearly)).toEqual([{ kind: 'goal' }]);
+  });
+
+  it('marks a run that began at camp', () => {
+    // At home's own hex, so only the DOOR differs and not the reach.
+    expect(marks(known, { state: { ...snap.state, wakeAt: '0,0' } })).toEqual([{ kind: 'camp' }]);
+  });
+
+  it('marks nothing on a run that gained nothing', () => {
+    expect(marks(known)).toEqual([]);
+  });
+
+  it('marks no gain where there is nothing to measure against', () => {
+    const after = settle({
+      state: snap.state,
+      hud: snap.hud,
+      slot: 1,
+      world: null,
+      startedFrom: null,
+      records: {},
+      timeline: [],
+      progress: EMPTY_PROGRESS,
+      at: 1,
+    });
+    expect(runsOf(after.timeline, null)[0]?.highlights).toEqual([]);
   });
 });

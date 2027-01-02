@@ -8,6 +8,7 @@ import { newlyMetGoals } from '@meta/goals';
 import { newWorld, rememberRun, type WorldMemory } from '@meta/world';
 import type { Progress } from '@meta/progress';
 import type { HudView } from '@view/view';
+import type { StartedFrom } from './beginning';
 import type { Slot } from './storage';
 
 /**
@@ -104,7 +105,15 @@ type Settling = {
   readonly state: GameState;
   readonly hud: HudView;
   readonly slot: Slot;
+  /** The world as it stands NOW: the live copy, this run already merged in. */
   readonly world: WorldMemory | null;
+  /**
+   * What the run started from, which `world` can no longer say.
+   *
+   * Required, and null only where a run has nothing to measure against, so a
+   * caller that forgets it is a type error and not a diary without marks.
+   */
+  readonly startedFrom: StartedFrom | null;
   readonly records: RecordBook;
   readonly timeline: Timeline;
   readonly progress: Progress;
@@ -258,14 +267,36 @@ export function settle(now: Settling): Settled {
   };
 
   const summary = now.hud.summary;
-  const highlights = runHighlights(before, walked, {
-    points: now.hud.points,
-    perksBefore: now.progress.found.length,
-    perksAfter: now.progress.found.length,
-    // A camp start is Stage 4's crossing, which does not exist yet. Stated
-    // rather than defaulted, so the day it does the compiler asks here.
-    campStart: false,
-  });
+  /*
+   * THE ✦ MARKS, against what the run STARTED from (2027-01-01).
+   *
+   * Not against `before`: that is the live world, which has held everything but
+   * the run's last move since `mergeRun` got a caller on 2026-08-30. Only its
+   * `goalsMet` is still the one the run began with, because nothing but this
+   * function writes it.
+   */
+  const from = now.startedFrom;
+  const highlights =
+    from === null
+      ? []
+      : runHighlights(
+          {
+            ...before,
+            bestPoints: from.best,
+            farthestReach: from.reach,
+            shrines: from.shrines,
+            territories: from.territories,
+          },
+          world,
+          {
+            points: now.hud.points,
+            perksBefore: from.perks.length,
+            perksAfter: now.progress.found.length,
+            // By type and not `!== null`, as `homeOf` asks it: a save older than
+            // camps has no such field at all.
+            campStart: typeof now.state.wakeAt === 'string',
+          },
+        );
 
   const timeline = capShots(
     appendEntry(now.timeline, {

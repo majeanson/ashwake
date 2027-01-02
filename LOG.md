@@ -12552,3 +12552,39 @@ or the doors.
    `shell/ledgers.test.ts`, the cleared-diary cases seen to fail on the old rules.
    `e2e/menus.spec.ts` on Chromium. Not run: a phone whose storage is really full,
    the shed itself in a browser, WebKit, and the rest of the e2e suite.
+
+### Session 178 — the marks a run earned (2027-01-01)
+
+**Question:** why does almost no row in the hall of fame carry a ✦? Unattended
+(DevHub). **Answer:** they were measured after the world had already learnt the
+run.
+
+1. _The fault._ `settle` compared the finished run with the live world, and every
+   action merges into that one, so only the last move was ever new. The perk mark
+   compared a count with itself, the goal mark looked at the world before the
+   goals were written, and the camp mark was hard-coded off under a comment saying
+   camps did not exist. They have since 2026-08-30.
+2. _The fix._ `StartedFrom` also holds the world's best, shrines and territories.
+   `startedFromWorld` makes it, from the world a door enters, for every door, and
+   `settle` requires it. Null, where there is nothing to measure against, marks
+   nothing.
+3. _Two doors were measuring against the wrong world._ RESET ALL kept the baseline
+   of the world it had just erased. REPLAY THE TUTORIAL took the perk shelf of the
+   world being left. Both are right now, for NEW GROUND and the end screen's gains
+   too.
+4. _What did not move._ What is banked, the seed guard, the live merge,
+   `runHighlights`' rules, the catalogue, the stored format. Old rows stay as they
+   are. A run resumed after a reload still does not mark what came before it.
+5. _Finding, not fixed: three world events have no writer._ `awake`, `surveyed`
+   and `all-finds` are decoded, drawn and worded in both languages, and nothing
+   appends one.
+6. _Finding, not fixed: LEARN FIRST from a daily can bank._ It is meant to bank
+   nowhere, and `settle` refuses a run only by its seed. On a device whose open
+   world is on `LEARN_SEED` (a new phone's first one is), the seeds match, so the
+   practice run is folded into that world. Read in the code, not played. Its
+   baseline is null, so its row carries no mark.
+7. _Proof._ `settle.test.ts` hands `settle` a world that already holds the run,
+   and `beginning.test.ts` reads every door in `App`, both seen to fail on the old
+   code. `e2e/menus.spec.ts` plays a run's last move in Chromium: the old build
+   kept `best-score` alone. Not run: WebKit, the rest of the e2e suite, and a
+   phone.

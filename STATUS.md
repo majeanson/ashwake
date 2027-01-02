@@ -145,6 +145,11 @@ and DAILY in the hall of fame count what the record book and the daily book
 still hold, and MENU keeps SHOP and HALL OF FAME (`LOG.md` Session 177). Not
 tried on a phone whose storage is really full.
 
+Small since: **2027-01-01 — a finished run's diary row carries a ✦ for each thing
+it did**: best, reach, shrine, perk, goal, territory and camp, measured from what
+the run started with, where only its last move counted (`LOG.md` Session 178).
+Rows already kept are not rewritten. Not yet seen on a phone.
+
 Before those, **2026-10-13 — the teaching is one system (`LOG.md` Session 132),
 built and verified end to end, pushed 2026-10-14 with the fixes of a review
 (`LOG.md` Session 133), not yet looked at on a phone.** Marc's word: _"one single entity … uniformize and simplify … don't

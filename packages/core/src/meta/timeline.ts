@@ -27,9 +27,9 @@ import type { WorldMemory } from './world';
  * millisecond it is given.
  *
  * One honest limitation, accepted in design: highlight detection diffs the
- * world memory the page BOOTED with against the memory the run ends with,
- * so a run resumed after a mid-run reload will not badge moments from
- * before the reload — the facts themselves are safe in `WorldMemory`; only
+ * world memory the run STARTED from against the memory it ends with, and a
+ * reload reads that again from the disk, so a run resumed after a mid-run
+ * reload will not badge moments from before the reload — the facts themselves are safe in `WorldMemory`; only
  * the ✦ on this row goes quiet. And a note on forward-compat: an OLDER
  * build's read-modify-write would silently drop entry kinds it refuses;
  * single-device, single-build in practice, so noted rather than coded for.
@@ -368,7 +368,7 @@ export function capShots(t: Timeline, keep: number): Timeline {
 
 /**
  * What a run did that is worth a ✦, read as the diff between the world
- * memory the page booted with and the memory the run ended with — one call
+ * memory the run started from and the memory it ended with — one call
  * at the one place runs end, instead of event calls sprinkled through the
  * codebase. Perks live device-wide in `Progress`, so their counts arrive
  * as numbers rather than as world fields.

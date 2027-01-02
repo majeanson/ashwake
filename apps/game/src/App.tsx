@@ -114,7 +114,7 @@ import { mayTeach, useSpeaking } from './shell/speaking';
 import { bootPlan } from './shell/boot';
 import { useHeldWorld } from './shell/held';
 import { dial, lookFrom, themeFor, vignetteStyle } from './shell/look';
-import { enterRun, type StartedFrom } from './shell/beginning';
+import { enterRun, startedFromWorld, type StartedFrom } from './shell/beginning';
 import { useOnce } from './shell/useOnce';
 import { isVirgin, useLedgers } from './shell/ledgers';
 import { shedNote } from '@meta/shedLadder';
@@ -580,8 +580,8 @@ function Game() {
     setFraming((n) => n + 1);
   }, []);
   /**
-   * WHAT THIS RUN STARTED FROM — the three ledgers its gains are measured
-   * against.
+   * WHAT THIS RUN STARTED FROM — the ledgers its gains are measured against,
+   * for NEW GROUND, for the end screen, and for the diary's ✦ marks.
    *
    * Captured at the moment a run BEGINS, because "new" is a difference and the
    * ledgers have already moved on by the time the end screen renders. A ref
@@ -610,27 +610,8 @@ function Game() {
    */
   const startedFrom = useRef<StartedFrom | null>(null);
   if (startedFrom.current == null) {
-    const world = readWorld(activeSlot());
-    startedFrom.current = {
-      reach: world?.farthestReach ?? 0,
-      perks: world?.perks ?? [],
-      unlocks: unlockedBy(world ?? newWorld(0)),
-    };
+    startedFrom.current = startedFromWorld(readWorld(activeSlot()));
   }
-  /** What a run beginning HERE starts from — one place, so the four doors into
-   *  a run (BEGIN, NEW RUN, BEGIN AT CAMP, a world switch) cannot disagree. */
-  const startsFrom = useCallback(
-    (slot: Slot, perks: readonly string[]): StartedFrom => {
-      const world = readWorld(slot);
-      return {
-        reach: world?.farthestReach ?? 0,
-        perks,
-        unlocks: unlockedBy(world ?? newWorld(0)),
-      };
-    },
-    // `StartedFrom` is a type; nothing here closes over a value.
-    [],
-  );
 
   const [gained, setGained] = useState<{
     readonly perks: readonly string[];
@@ -1575,6 +1556,7 @@ function Game() {
       hud: snap.hud,
       slot,
       world: ending ?? readWorld(slot),
+      startedFrom: startedFrom.current,
       records: readRecords(),
       timeline: readTimeline(),
       progress,
@@ -3113,7 +3095,7 @@ function Game() {
       memory: undefined,
       economy: economyAt(slot, seed),
       wakeAt: null,
-      from: { reach: 0, perks: after.progress.found, unlocks: unlockedBy(after.world) },
+      from: startedFromWorld(after.world),
       // A crossing goes to a world this device just minted, on its own seed.
       detour: false,
       keepsWorld: true,
@@ -3158,7 +3140,10 @@ function Game() {
         memory: tutorial?.memory ?? memoryFor(at, seed),
         economy: tutorial?.economy ?? economyAt(at, seed),
         wakeAt,
-        from: startsFrom(at, progress.found),
+        // The LIVE copy: RESTART in the middle of a run gets here before the
+        // keeper has written the last 400ms, and what that run claimed is not
+        // the next one's to be marked for.
+        from: startedFromWorld(worldHeld(seed)),
         // `worldSeedFor` above: a new expedition is always into this device's
         // own world, which is what makes a shared link's flag stop here.
         detour: false,
@@ -3168,7 +3153,7 @@ function Game() {
         fromMenus: wakeAt !== null,
       });
     },
-    [wiring, progress, startsFrom],
+    [wiring, progress, worldHeld],
   );
 
   const newRun = useCallback(() => startRun(null), [startRun]);
@@ -3210,7 +3195,9 @@ function Game() {
       memory: tutorial.memory,
       economy: tutorial.economy,
       wakeAt: null,
-      from: startsFrom(where.slot, progress.found),
+      // Off the disk, by SLOT: the held copy is the world being left, and that
+      // one can be on this very seed. `setSlot` above has flushed it.
+      from: startedFromWorld(readWorld(where.slot)),
       detour: false,
       keepsWorld: false,
       fromMenus: true,
@@ -3218,7 +3205,7 @@ function Game() {
     // No opening card since 2026-10-23, so nothing else says the coach's first
     // line: the story's dismissal used to be the quiet beat that did (`beginRun`).
     speakLesson({ ...progress, met: [] }, session.get());
-  }, [say, s, setProgress, setSlot, wiring, progress, startsFrom, speakLesson, session]);
+  }, [say, s, setProgress, setSlot, wiring, progress, speakLesson, session]);
 
   /**
    * BEGIN AT CAMP — the fifth shrine's unlock, finally opening onto something.
@@ -3403,9 +3390,9 @@ function Game() {
         memory: memoryFor(next, seed),
         economy: economyAt(next, seed),
         wakeAt: null,
-        // The shelf of the world being ENTERED, off the disk like its reach:
+        // The world being ENTERED, its shelf included, off the disk:
         // `progress.found` is still the last world's here (2026-12-23).
-        from: startsFrom(next, readWorld(next)?.perks ?? []),
+        from: startedFromWorld(readWorld(next)),
         // On the world's own seed (`worldSeedFor(next)` above), so this is
         // never a detour — and this is the door a kept board and the front
         // door's SETTLE both come through, which is where a shared link's flag
@@ -3416,7 +3403,7 @@ function Game() {
         fromMenus: true,
       });
     },
-    [wiring, setSlot, startsFrom],
+    [wiring, setSlot],
   );
 
   /*
@@ -4773,6 +4760,8 @@ function Game() {
               const at = activeSlot();
               const fresh = worldSeedFor(at);
               session.restart(fresh, null, undefined, economyAt(at, fresh));
+              // The next run is not measured against the world just erased.
+              startedFrom.current = startedFromWorld(readWorld(at));
             }
             banked.current = null;
             leaveMenus();

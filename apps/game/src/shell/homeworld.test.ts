@@ -9,6 +9,7 @@ import type { HexKey } from '@engine/hex';
 import type { GameState } from '@engine/state';
 import { stringsFor } from '@text/index';
 import { resolveTheme } from '@theme/index';
+import { startedFromWorld } from './beginning';
 import { settle } from './settle';
 import { createSession } from './store';
 import { walkToEnd } from './walk';
@@ -117,6 +118,7 @@ describe('the world a run is played on', () => {
       hud: played.hud,
       slot: 1,
       world,
+      startedFrom: startedFromWorld(world),
       records: {},
       timeline: [],
       progress: EMPTY_PROGRESS,
@@ -130,6 +132,7 @@ describe('the world a run is played on', () => {
       hud: played.hud,
       slot: 1,
       world: newWorld(999),
+      startedFrom: startedFromWorld(newWorld(999)),
       records: {},
       timeline: [],
       progress: EMPTY_PROGRESS,

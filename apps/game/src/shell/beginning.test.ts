@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { TUNING } from '@content/tuning';
-import { enterRun, type Door, type Wiring } from './beginning';
+import { newWorld, UNLOCKS } from '@meta/world';
+import { enterRun, startedFromWorld, type Door, type Wiring } from './beginning';
 import type { Session } from './store';
 
 /**
@@ -48,7 +52,7 @@ const spies = () => {
     forgetEnding: spy('forgetEnding'),
     forgetWorld: spy('forgetWorld'),
     saidOnce: { current: new Set(['pop' as never]) },
-    startedFrom: { current: { reach: 9, perks: [], unlocks: [] } },
+    startedFrom: { current: { ...startedFromWorld(null), reach: 9, best: 900 } },
     banked: { current: {} as never },
     setLens: spy('setLens'),
     forgetNote: spy('forgetNote'),
@@ -68,7 +72,7 @@ const DOOR: Door = {
   memory: undefined,
   economy: TUNING,
   wakeAt: null,
-  from: { reach: 0, perks: [], unlocks: [] },
+  from: startedFromWorld(null),
   detour: false,
   keepsWorld: false,
   fromMenus: true,
@@ -170,5 +174,59 @@ describe('every door into a run', () => {
     const board = spies();
     enterRun(board.w, { ...DOOR, fromMenus: false });
     expect(board.names()).not.toContain('leaveMenus');
+  });
+});
+
+describe('what a run into a world starts from', () => {
+  it('is that world, field by field', () => {
+    const from = startedFromWorld({
+      ...newWorld(4242),
+      bestPoints: 700,
+      farthestReach: 12,
+      shrines: ['3,0'],
+      territories: ['5,0', '0,7'],
+      perks: ['openhand'],
+    });
+    expect(from).toEqual({
+      reach: 12,
+      perks: ['openhand'],
+      unlocks: [UNLOCKS[0]?.id],
+      best: 700,
+      shrines: ['3,0'],
+      territories: ['5,0', '0,7'],
+    });
+  });
+
+  it('is empty, not absent, for a world nobody has played', () => {
+    expect(startedFromWorld(null)).toEqual(startedFromWorld(newWorld(1)));
+    expect(startedFromWorld(null).best).toBe(0);
+  });
+});
+
+/**
+ * AND THE REAL DOORS HAND ONE OVER. Every test above injects its baseline, and
+ * a hook a test can inject is a hook a test cannot prove is connected
+ * (`CLAUDE.md`). `App` is not rendered by any unit test, so this reads it: the
+ * browser half is `e2e/menus.spec.ts`, "marks what a run did before its last
+ * move".
+ */
+describe('the baseline the shell really supplies', () => {
+  const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'App.tsx'), 'utf8');
+
+  it('is the ref every door sets, at the one call to settle', () => {
+    const calls = [...app.matchAll(/\bsettle\(\{/g)];
+    expect(calls).toHaveLength(1);
+    const at = calls[0]?.index ?? 0;
+    expect(app.slice(at, app.indexOf('});', at))).toContain('startedFrom: startedFrom.current,');
+  });
+
+  it('comes from a world at every door, or is null where there is none', () => {
+    const froms = [...app.matchAll(/^ +from: (?!'|\{|kept)(.+),$/gm)].map((m) => m[1]);
+    const doors = [...app.matchAll(/\benterRun\(wiring, \{/g)].length;
+    expect(froms, 'a door whose `from` this cannot read').toHaveLength(doors);
+    for (const from of froms) expect(from).toMatch(/^(null|startedFromWorld\(.+\))$/);
+    // Boot and RESET ALL do not come through `enterRun`, and set the ref.
+    const direct = [...app.matchAll(/startedFrom\.current = startedFromWorld\(/g)];
+    expect(direct, 'boot or RESET ALL left the last baseline standing').toHaveLength(2);
   });
 });

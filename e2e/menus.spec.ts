@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { NNBSP } from '../packages/core/src/text/format';
-import { begin, openMore, pastTheFilm, watchErrors } from './helpers';
+import { begin, clearCards, openMore, pastTheFilm, watchErrors } from './helpers';
 
 /**
  * Everything that is not the run (Stage 4, 2026-08-29).
@@ -1507,6 +1507,54 @@ test('a run that earned marks carries them in the diary, like Ashwake 1', async 
   await page.locator('.fold summary').filter({ has: marked }).click();
   const lines = page.locator('.fame-marks li');
   expect(await lines.count(), 'the opened row did not list its marks').toBeGreaterThan(0);
+
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('the diary marks what a run did before its last move', async ({ page }) => {
+  /*
+   * The wiring, which `settle.test.ts` cannot prove: it hands `settle` a
+   * baseline itself. `?end=1` cannot see it either, because that run is over
+   * before the shell has merged anything. So the board opens a placement short
+   * of its end, and by the last move the live world already holds the reach
+   * this run is to be marked for.
+   */
+  const errors = watchErrors(page);
+  await page.goto('/?taught=1&place=115');
+  await begin(page);
+  const ending = page.locator('[data-hud="end"]');
+  await expect(ending, 'the script already ended the run, so this proves nothing').toHaveCount(0);
+
+  // The world has to HOLD the reach first, which is the whole case.
+  const reachHeld = (): Promise<number> =>
+    page.evaluate(() => {
+      const raw = localStorage.getItem('ashwake.world.1.v1') ?? '{}';
+      return (JSON.parse(raw) as { farthestReach?: number }).farthestReach ?? 0;
+    });
+  await expect.poll(reachHeld, { message: 'the world never learnt the run' }).toBeGreaterThan(0);
+  const held = await reachHeld();
+
+  // On keys, because the marker moves in hexes: a tap lands wherever the easing
+  // camera has put the board, and a last move that goes farther out earns the
+  // mark by itself.
+  for (let i = 0; i < 40 && (await ending.count()) === 0; i++) {
+    await clearCards(page);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+  }
+  await expect(ending, 'the run never ended').toBeVisible();
+
+  const row = await page.evaluate(() => {
+    const rows = JSON.parse(localStorage.getItem('ashwake.timeline.v1') ?? '[]') as {
+      reach: number;
+      highlights?: { kind: string }[];
+    }[];
+    return { reach: rows[0]?.reach, kinds: rows[0]?.highlights?.map((h) => h.kind) };
+  });
+  expect(row.reach, 'the last move went farther, so this proves nothing').toBe(held);
+  expect(row.kinds, 'the reach was lost to the live world').toEqual(
+    expect.arrayContaining(['best-score', 'best-reach']),
+  );
 
   expect(errors, errors.join('\n')).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import type { GameState } from '@engine/state';
 import type { HexKey } from '@engine/hex';
 import type { Tuning } from '@content/tuning';
+import { newWorld, unlockedBy, type WorldMemory } from '@meta/world';
 import type { Session } from './store';
 import type { RunMemory } from './storage';
 import type { OnceId } from './onceARun';
@@ -106,12 +107,41 @@ export type Door = {
   readonly fromMenus: boolean;
 };
 
-/** What a run measures its gains against. */
+/**
+ * What a run measures its gains against.
+ *
+ * The last three are for the diary's ✦ marks (2027-01-01). `settle` used to
+ * diff against the world it was handed, and that is the LIVE copy: every action
+ * merges into it, so by the end it already held all the run had done but its
+ * last move, and a run that claimed two territories was kept without a mark.
+ */
 export type StartedFrom = {
   readonly reach: number;
   readonly perks: readonly string[];
   readonly unlocks: readonly string[];
+  readonly best: number;
+  readonly shrines: readonly HexKey[];
+  readonly territories: readonly HexKey[];
 };
+
+/**
+ * The baseline of a run into `world`: one place, so no two doors can disagree.
+ *
+ * It takes the world rather than a slot because WHICH copy is the door's to
+ * know: the world being ENTERED, never the one being left. Null is a world
+ * nobody has played, so its history is empty.
+ */
+export function startedFromWorld(world: WorldMemory | null): StartedFrom {
+  const from = world ?? newWorld(0);
+  return {
+    reach: from.farthestReach,
+    perks: from.perks,
+    unlocks: unlockedBy(from),
+    best: from.bestPoints,
+    shrines: from.shrines,
+    territories: from.territories,
+  };
+}
 
 /** The shell's own hands. Passed rather than imported, so this module decides
  *  the order and nothing else. */
