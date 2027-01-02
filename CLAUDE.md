@@ -156,7 +156,8 @@ suspect the pass before you suspect the subject.
   second — as a typed object, so a missing sentence is a type error. Facts
   are computed in `view/` and `meta/`; a catalogue function takes numbers and
   names and returns words, never reads state, never decides whether to speak.
-  Québec typography is a test (`text.test.ts`). The English snapshots are
+  Québec typography is a test (`text.test.ts`); `pnpm lint:copy` (Vale,
+  `VOICE.md`) checks the wording. The English snapshots are
   never re-recorded silently; the French ones are Marc's review surface.
 - **The board host never remounts.** The R3F `<Canvas>` lives once, above
   every scene; losing it loses the WebGL context.

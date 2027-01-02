@@ -20,6 +20,7 @@
     "verify:deploy": "tsx scripts/verify-deploy.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm -r typecheck",
     "lint": "eslint .",
+    "lint:copy": "node scripts/copy-lint.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sim": "pnpm --filter @ashwake/core sim",
